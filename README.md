@@ -142,56 +142,104 @@ docker run -d -p 5000:5000 --name autopulse-container autopulse-web:latest
 
 ---
 
-## 7. GitHub Actions CI/CD Pipeline
+## 7. CI/CD Pipeline (GitHub Actions & Docker Hub)
 
-The `.github/workflows/ci-cd.yml` pipeline automates testing, container image building, and publishing:
+```mermaid
+flowchart LR
+    A[Code Push / PR] --> B[GitHub Actions]
+    B --> C[Job 1: Pytest Suite]
+    C -->|23/23 Pass| D[Job 2: Docker Multi-Stage Build]
+    C -->|23/23 Pass| E[Job 3: K8s Manifest Validation]
+    D -->|If Secrets Configured| F[Publish to Docker Hub]
+    F --> G[Local Minikube / VM Deployment]
+    D -->|Local Docker| H[Docker Compose / Runner]
+```
 
-1. **Test Stage**: Checks out code, configures Python 3.11, installs dependencies, and runs `pytest -v`.
-   - *Note: If any test fails, the pipeline aborts immediately.*
-2. **Build & Publish Stage**: Securely logs in to Docker Hub using GitHub repository secrets, builds the Docker image with multi-stage caching, and pushes:
-   - Tagged with Git commit SHA: `username/autopulse-web:sha-<commit>`
-   - Tagged with latest: `username/autopulse-web:latest`
-3. **Kubernetes Validation Stage**: Validates all manifests in `k8s/` using client dry-run verification.
+AutoPulse includes a production-grade **GitHub Actions CI/CD Pipeline** defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml):
 
-### Required GitHub Secrets
-Configure these in **GitHub Repository → Settings → Secrets and variables → Actions**:
-- `DOCKERHUB_USERNAME`: Your Docker Hub account username.
-- `DOCKERHUB_TOKEN`: Your Docker Hub Personal Access Token (PAT).
+1. **Automated Test Stage (`test`)**:
+   - Spawns an isolated `ubuntu-latest` runner with Python 3.11.
+   - Installs dependencies from `requirements.txt`.
+   - Executes all 23 unit and integration tests via `pytest -v --tb=short`.
+   - *If any test fails, the pipeline aborts immediately.*
+2. **Build & Publish Stage (`build-and-push`)**:
+   - Executes on pushes to `main` or `master`.
+   - Builds the production multi-stage Docker container using Buildx and GitHub Actions layer caching.
+   - If Docker Hub secrets are configured, logs in and pushes:
+     - `username/autopulse-web:sha-<commit>`
+     - `username/autopulse-web:latest`
+3. **Kubernetes Validation Stage (`k8s-validate`)**:
+   - Validates all Kubernetes YAML specifications in `k8s/` using `kubeconform` against standard Kubernetes v1.28 OpenAPI schemas.
+
+### Configuring Docker Hub Secrets in GitHub
+To enable automatic image publishing to Docker Hub:
+1. Log in to [Docker Hub](https://hub.docker.com/) and go to **Account Settings → Security → Personal Access Tokens**.
+2. Generate a new token with **Read & Write** permissions (e.g., named `github-actions-autopulse`).
+3. In your GitHub repository, navigate to **Settings → Secrets and variables → Actions → New repository secret**:
+   - `DOCKERHUB_USERNAME`: Your Docker Hub username.
+   - `DOCKERHUB_TOKEN`: Your generated Personal Access Token.
 
 ---
 
-## 8. Local Minikube Kubernetes Deployment
+## 8. Local Deployment (Docker Compose & Minikube)
 
-### Option A: Automated Script
-Run the automated deployment script:
-```bash
-chmod +x scripts/deploy_minikube.sh
-./scripts/deploy_minikube.sh
-```
+No cloud subscription is needed. You can run AutoPulse locally using either Docker Compose or a local Minikube / VM Kubernetes cluster:
 
-### Option B: Step-by-Step Manual Deployment
-1. **Start Minikube**:
+### Option A: Local Docker / Docker Compose
+1. Ensure **Docker Desktop** is open and running.
+2. Launch with Docker Compose:
+   ```powershell
+   # Windows PowerShell
+   .\scripts\deploy_docker.ps1
+   # OR directly:
+   docker-compose up -d --build
+   ```
    ```bash
-   minikube start --driver=docker
+   # Linux / macOS
+   docker-compose up -d --build
+   ```
+3. Open [http://localhost:5000](http://localhost:5000) in your browser.
+4. Stop containers anytime with:
+   ```bash
+   docker-compose down
    ```
 
-2. **Apply Kubernetes Manifests**:
+### Option B: Local Minikube Kubernetes Cluster
+1. **Automated Deployment**:
+   ```powershell
+   # Windows PowerShell
+   .\scripts\deploy_minikube.ps1
+   ```
    ```bash
+   # Linux / macOS
+   chmod +x scripts/deploy_minikube.sh
+   ./scripts/deploy_minikube.sh
+   ```
+2. **Manual Step-by-Step Deployment**:
+   ```bash
+   # 1. Start Minikube with Docker driver
+   minikube start --driver=docker
+
+   # 2. Point terminal to Minikube in-cluster Docker daemon
+   # On PowerShell:
+   & minikube -p minikube docker-env --shell powershell | Invoke-Expression
+   # On Bash:
+   eval $(minikube docker-env)
+
+   # 3. Build image directly into Minikube
+   docker build -t autopulse-web:latest .
+
+   # 4. Apply Kubernetes Manifests
    kubectl apply -f k8s/namespace.yaml
    kubectl apply -f k8s/configmap.yaml
    kubectl apply -f k8s/secret.yaml
    kubectl apply -f k8s/deployment.yaml
    kubectl apply -f k8s/service.yaml
-   ```
 
-3. **Verify Deployment & Pod Health**:
-   ```bash
-   kubectl get pods -n autopulse
-   kubectl get services -n autopulse
-   ```
+   # 5. Check deployment status
+   kubectl rollout status deployment/autopulse-deployment -n autopulse --timeout=120s
 
-4. **Access the Application**:
-   ```bash
+   # 6. Retrieve Service URL
    minikube service autopulse-service -n autopulse --url
    ```
 
@@ -227,3 +275,4 @@ chmod +x scripts/deploy_minikube.sh
 ## 10. License & Credits
 
 Developed as part of the **Elevate Lab Automotive Software Engineering Internship**. Inspired by the BMW M Performance instrument clusters and SAE J1979 OBD-II diagnostic standards.
+

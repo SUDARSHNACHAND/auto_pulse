@@ -10,9 +10,9 @@ env:
   IMAGE_NAME: autopulse-web
 
 jobs:
-  # --------------------------------------------------------------------------
+  # ==============================================================================
   # 1. AUTOMATED TEST SUITE (PYTEST)
-  # --------------------------------------------------------------------------
+  # ==============================================================================
   test:
     name: Run Pytest Test Suite
     runs-on: ubuntu-latest
@@ -27,20 +27,20 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install Dependencies
+      - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Execute Pytest Suite
+      - name: Execute Full Pytest Suite (23 Tests)
         run: |
           pytest -v --tb=short
 
-  # --------------------------------------------------------------------------
-  # 2. DOCKER BUILD & PUBLISH TO DOCKER HUB
-  # --------------------------------------------------------------------------
+  # ==============================================================================
+  # 2. DOCKER BUILD & PUBLISH TO DOCKER HUB (FREE)
+  # ==============================================================================
   build-and-push:
-    name: Build & Publish Docker Hub Image
+    name: Build & Publish Docker Image
     needs: test
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
@@ -53,36 +53,37 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
+        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Extract Metadata (Tags & Labels)
+      - name: Extract Docker Metadata (Tags & Labels)
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
+          images: ${{ secrets.DOCKERHUB_USERNAME || 'autopulse' }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,format=short,prefix=sha-
             type=raw,value=latest
 
-      - name: Build and Push Docker Image
+      - name: Build & Push Docker Image
         uses: docker/build-push-action@v5
         with:
           context: .
           file: ./Dockerfile
-          push: true
+          push: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # --------------------------------------------------------------------------
-  # 3. KUBERNETES MANIFEST VALIDATION & DEPLOYMENT PREPARATION
-  # --------------------------------------------------------------------------
+  # ==============================================================================
+  # 3. KUBERNETES MANIFEST VALIDATION (OFFLINE / MINIKUBE READINESS)
+  # ==============================================================================
   k8s-validate:
-    name: Validate Kubernetes YAML Manifests
+    name: Validate Kubernetes Manifests
     needs: test
     runs-on: ubuntu-latest
 
@@ -90,12 +91,8 @@ jobs:
       - name: Check out Repository
         uses: actions/checkout@v4
 
-      - name: Install kubeval / kubectl dry-run
-        run: |
-          curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-          chmod +x kubectl
-          sudo mv kubectl /usr/local/bin/
-
-      - name: Dry-Run Manifest Validation
-        run: |
-          kubectl apply --dry-run=client -f k8s/
+      - name: Validate Manifests with Kubeconform
+        uses: yannh/kubeconform-action@v0.1.0
+        with:
+          k8s-version: 'v1.28.0'
+          files: 'k8s/*.yaml'

@@ -38,3 +38,4 @@ echo ""
 echo "=== [AutoPulse] Deployment Successful! ==="
 echo "Access AutoPulse via Minikube service URL:"
 minikube service autopulse-service -n autopulse --url
+
