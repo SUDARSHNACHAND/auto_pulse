@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, flash
-from app.models import db, Vehicle, User, DiagnosticRecord, MaintenanceRecord, AlertRecord, ActivityLog
+from app.models import db, Vehicle, User, VehicleTelemetry, DiagnosticRecord, MaintenanceRecord, AlertRecord, ActivityLog
 from app.services.vehicle_service import VehicleService
 from app.routes.auth import login_required, admin_required
 
