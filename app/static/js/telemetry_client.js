@@ -124,31 +124,46 @@ const TelemetryClient = {
 
     updateTPMSState(data) {
         const tires = [
-            { id: 'telemetry-tire-rl', halo: 'halo-lr', val: data.tire_pressure_rl, name: 'Left Rear' },
-            { id: 'telemetry-tire-fl', halo: 'halo-lf', val: data.tire_pressure_fl, name: 'Left Front' },
-            { id: 'telemetry-tire-rr', halo: 'halo-rr', val: data.tire_pressure_rr, name: 'Right Rear' },
-            { id: 'telemetry-tire-fr', halo: 'halo-rf', val: data.tire_pressure_fr, name: 'Right Front' }
+            { id: 'telemetry-tire-rl', halo: 'svg-halo-lr', haloFallback: 'halo-lr', wheel: 'wheel-lr-graphic', val: data.tire_pressure_rl, name: 'rear left' },
+            { id: 'telemetry-tire-fl', halo: 'svg-halo-lf', haloFallback: 'halo-lf', wheel: 'wheel-lf-graphic', val: data.tire_pressure_fl, name: 'front left' },
+            { id: 'telemetry-tire-rr', halo: 'svg-halo-rr', haloFallback: 'halo-rr', wheel: 'wheel-rr-graphic', val: data.tire_pressure_rr, name: 'rear right' },
+            { id: 'telemetry-tire-fr', halo: 'svg-halo-rf', haloFallback: 'halo-rf', wheel: 'wheel-rf-graphic', val: data.tire_pressure_fr, name: 'front right' }
         ];
 
         let lowTires = [];
         tires.forEach(t => {
             const valEl = document.getElementById(t.id);
-            const haloEl = document.getElementById(t.halo);
-            const isLow = t.val !== undefined && t.val < 28.0;
+            const haloEl = document.getElementById(t.halo) || document.getElementById(t.haloFallback);
+            const wheelEl = document.getElementById(t.wheel);
+            const isLow = t.val !== undefined && t.val !== null && Number(t.val) < 28.0;
 
             if (valEl) {
+                if (t.val !== undefined && t.val !== null) {
+                    valEl.innerText = Number(t.val).toFixed(1);
+                }
                 if (isLow) {
                     valEl.classList.add('text-danger');
+                    valEl.classList.remove('text-white');
                     lowTires.push(t.name);
                 } else {
                     valEl.classList.remove('text-danger');
+                    valEl.classList.add('text-white');
                 }
             }
+
             if (haloEl) {
                 if (isLow) {
                     haloEl.classList.add('active');
                 } else {
                     haloEl.classList.remove('active');
+                }
+            }
+
+            if (wheelEl) {
+                if (isLow) {
+                    wheelEl.classList.add('low-pressure');
+                } else {
+                    wheelEl.classList.remove('low-pressure');
                 }
             }
         });
@@ -157,10 +172,10 @@ const TelemetryClient = {
         if (headerAlert) {
             if (lowTires.length > 0) {
                 headerAlert.className = 'tpms-header-alert text-warning';
-                headerAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning"></i> Low pressure on ${lowTires.join(', ').toLowerCase()} tire`;
+                headerAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Low pressure on ${lowTires.join(', ')} tire`;
             } else {
                 headerAlert.className = 'tpms-header-alert text-success';
-                headerAlert.innerHTML = `<i class="bi bi-check-circle-fill"></i> All tires nominal`;
+                headerAlert.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> All tires nominal`;
             }
         }
     },

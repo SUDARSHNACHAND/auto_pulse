@@ -43,7 +43,18 @@ def dashboard():
     ctx = get_current_context()
     recent_activity = ActivityLog.query.order_by(ActivityLog.timestamp.desc()).limit(8).all()
     recent_alerts = AlertRecord.query.order_by(AlertRecord.triggered_at.desc()).limit(5).all()
-    return render_template('dashboard.html', **ctx, recent_activity=recent_activity, recent_alerts=recent_alerts)
+    latest_telemetry = None
+    if ctx.get('selected_vehicle'):
+        latest_telemetry = VehicleTelemetry.query.filter_by(
+            vehicle_id=ctx['selected_vehicle'].id
+        ).order_by(VehicleTelemetry.timestamp.desc()).first()
+    return render_template(
+        'dashboard.html',
+        **ctx,
+        recent_activity=recent_activity,
+        recent_alerts=recent_alerts,
+        latest_telemetry=latest_telemetry
+    )
 
 # 4. My Garage
 @views_bp.route('/garage')
@@ -142,3 +153,4 @@ def admin_logs():
 def settings():
     ctx = get_current_context()
     return render_template('settings.html', **ctx)
+

@@ -194,49 +194,165 @@
 
   <!-- Professional Top-View Tire Pressure Monitoring (TPMS) -->
   <div class="col-lg-5">
-    <div class="auto-card h-100">
-      <div class="auto-card-header">
-        <h5 class="auto-card-title"><i class="bi bi-disc text-primary"></i> Tire Pressure</h5>
+    <div class="auto-card h-100 d-flex flex-column justify-content-between">
+      <div class="auto-card-header d-flex justify-content-between align-items-center mb-1">
+        <h5 class="auto-card-title mb-0"><i class="bi bi-disc text-primary me-2"></i>Tire Pressure</h5>
         <div id="tpms-header-alert" class="tpms-header-alert text-success">
           <i class="bi bi-check-circle-fill"></i> All tires nominal
         </div>
       </div>
 
-      <div class="tpms-card-container">
-        <div class="tpms-chassis-stage">
-          <!-- Warning Halos behind wheels -->
-          <div id="halo-lr" class="tpms-wheel-halo halo-lr"></div>
-          <div id="halo-lf" class="tpms-wheel-halo halo-lf"></div>
-          <div id="halo-rr" class="tpms-wheel-halo halo-rr"></div>
-          <div id="halo-rf" class="tpms-wheel-halo halo-rf"></div>
-
-          <!-- Top-Down Vehicle Model Graphic -->
-          <img src="/static/images/vehicles/car-top-view.svg" alt="Top View Vehicle Model" class="tpms-car-graphic">
-
-          <!-- 4 Wheel Reading Stations -->
+      <div class="tpms-widget-container">
+        <!-- Top Reading Stations (Rear Left on Left, Front Left on Right) -->
+        <div class="tpms-row tpms-top-stations">
           <div class="tpms-station lr">
-            <div class="station-title">Left Rear</div>
-            <div class="station-value"><span id="telemetry-tire-rl">32.2</span><span class="station-unit">psi</span></div>
+            <span class="tpms-label">Left Rear</span>
+            <div class="tpms-value-wrap">
+              <span id="telemetry-tire-rl" class="tpms-val text-white">{{ latest_telemetry.tire_pressure_rl|round(1) if latest_telemetry else '32.5' }}</span>
+              <span class="tpms-unit">psi</span>
+            </div>
           </div>
-
           <div class="tpms-station lf">
-            <div class="station-title">Left Front</div>
-            <div class="station-value"><span id="telemetry-tire-fl">32.1</span><span class="station-unit">psi</span></div>
+            <span class="tpms-label">Left Front</span>
+            <div class="tpms-value-wrap">
+              <span id="telemetry-tire-fl" class="tpms-val text-white">{{ latest_telemetry.tire_pressure_fl|round(1) if latest_telemetry else '32.5' }}</span>
+              <span class="tpms-unit">psi</span>
+            </div>
           </div>
+        </div>
 
+        <!-- Center Chassis Graphic Stage with Inline Scalable Vector -->
+        <div class="tpms-stage-wrap">
+          <svg id="tpms-svg-model" viewBox="0 0 380 160" class="tpms-svg-car" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="tpmsBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1B2332" />
+                <stop offset="35%" stop-color="#253246" />
+                <stop offset="70%" stop-color="#2D3C55" />
+                <stop offset="100%" stop-color="#212C3D" />
+              </linearGradient>
+              <linearGradient id="tpmsGlassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#080B10" />
+                <stop offset="50%" stop-color="#0E141D" />
+                <stop offset="100%" stop-color="#06080C" />
+              </linearGradient>
+              <linearGradient id="tpmsRoofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#101520" />
+                <stop offset="50%" stop-color="#19202D" />
+                <stop offset="100%" stop-color="#101520" />
+              </linearGradient>
+              <radialGradient id="tpmsHaloWarn" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#F05252" stop-opacity="0.85" />
+                <stop offset="35%" stop-color="#F05252" stop-opacity="0.5" />
+                <stop offset="70%" stop-color="#F05252" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#F05252" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Ground Drop Shadow -->
+            <rect x="52" y="16" width="276" height="128" rx="36" fill="#000000" opacity="0.65" filter="blur(6px)" />
+
+            <!-- DYNAMIC RED WARNING HALOS (Behind wheels) -->
+            <circle id="svg-halo-lr" cx="99" cy="19" r="44" fill="url(#tpmsHaloWarn)" class="tpms-svg-halo" />
+            <circle id="svg-halo-lf" cx="284" cy="19" r="44" fill="url(#tpmsHaloWarn)" class="tpms-svg-halo" />
+            <circle id="svg-halo-rr" cx="99" cy="141" r="44" fill="url(#tpmsHaloWarn)" class="tpms-svg-halo" />
+            <circle id="svg-halo-rf" cx="284" cy="141" r="44" fill="url(#tpmsHaloWarn)" class="tpms-svg-halo" />
+
+            <!-- 4 WHEEL ASSEMBLIES (Horizontal Top View: Left is Rear, Right is Front) -->
+            <!-- Left Rear Wheel (Top-Left) -->
+            <g id="wheel-lr-graphic" class="tpms-wheel">
+              <rect id="wheel-lr-rect" x="76" y="8" width="46" height="22" rx="5" fill="#090C12" stroke="#252D3D" stroke-width="1.6" />
+              <line x1="87" y1="8" x2="87" y2="30" stroke="#1A212E" stroke-width="2" />
+              <line x1="99" y1="8" x2="99" y2="30" stroke="#1A212E" stroke-width="2" />
+              <line x1="111" y1="8" x2="111" y2="30" stroke="#1A212E" stroke-width="2" />
+            </g>
+
+            <!-- Left Front Wheel (Top-Right) -->
+            <g id="wheel-lf-graphic" class="tpms-wheel">
+              <rect id="wheel-lf-rect" x="261" y="8" width="46" height="22" rx="5" fill="#090C12" stroke="#252D3D" stroke-width="1.6" />
+              <line x1="272" y1="8" x2="272" y2="30" stroke="#1A212E" stroke-width="2" />
+              <line x1="284" y1="8" x2="284" y2="30" stroke="#1A212E" stroke-width="2" />
+              <line x1="296" y1="8" x2="296" y2="30" stroke="#1A212E" stroke-width="2" />
+            </g>
+
+            <!-- Right Rear Wheel (Bottom-Left) -->
+            <g id="wheel-rr-graphic" class="tpms-wheel">
+              <rect id="wheel-rr-rect" x="76" y="130" width="46" height="22" rx="5" fill="#090C12" stroke="#252D3D" stroke-width="1.6" />
+              <line x1="87" y1="130" x2="87" y2="152" stroke="#1A212E" stroke-width="2" />
+              <line x1="99" y1="130" x2="99" y2="152" stroke="#1A212E" stroke-width="2" />
+              <line x1="111" y1="130" x2="111" y2="152" stroke="#1A212E" stroke-width="2" />
+            </g>
+
+            <!-- Right Front Wheel (Bottom-Right) -->
+            <g id="wheel-rf-graphic" class="tpms-wheel">
+              <rect id="wheel-rf-rect" x="261" y="130" width="46" height="22" rx="5" fill="#090C12" stroke="#252D3D" stroke-width="1.6" />
+              <line x1="272" y1="130" x2="272" y2="152" stroke="#1A212E" stroke-width="2" />
+              <line x1="284" y1="130" x2="284" y2="152" stroke="#1A212E" stroke-width="2" />
+              <line x1="296" y1="130" x2="296" y2="152" stroke="#1A212E" stroke-width="2" />
+            </g>
+
+            <!-- VEHICLE CHASSIS BODY (Sleek Horizontal Top Silhouette, Facing Right) -->
+            <path d="M 64,38 
+                     C 54,54 54,106 64,122 
+                     C 74,128 98,130 135,130 
+                     L 245,130 
+                     C 285,130 316,124 326,108 
+                     C 334,94 334,66 326,52 
+                     C 316,36 285,30 245,30 
+                     L 135,30 
+                     C 98,30 74,32 64,38 Z" 
+                  fill="url(#tpmsBodyGrad)" stroke="#38455B" stroke-width="1.8" />
+
+            <!-- Side Mirrors -->
+            <path d="M 248,29 L 244,18 C 242,16 250,14 254,18 L 256,29 Z" fill="#1B2332" stroke="#38455B" />
+            <path d="M 248,131 L 244,142 C 242,144 250,146 254,142 L 256,131 Z" fill="#1B2332" stroke="#38455B" />
+
+            <!-- Front Windshield (Facing Right towards Hood) -->
+            <path d="M 228,37 L 254,44 C 258,64 258,96 254,116 L 228,123 C 234,96 234,64 228,37 Z" 
+                  fill="url(#tpmsGlassGrad)" stroke="#1687FF" stroke-width="1" opacity="0.9" />
+
+            <!-- Rear Windshield (Facing Left) -->
+            <path d="M 124,43 L 105,48 C 102,64 102,96 105,112 L 124,117 C 120,96 120,64 124,43 Z" 
+                  fill="url(#tpmsGlassGrad)" stroke="#252D3D" stroke-width="1" opacity="0.9" />
+
+            <!-- Roof Panel -->
+            <rect x="127" y="42" width="98" height="76" rx="4" fill="url(#tpmsRoofGrad)" stroke="#252D3D" stroke-width="1" />
+            <line x1="128" y1="62" x2="224" y2="62" stroke="#252D3D" stroke-width="1.2" />
+            <line x1="128" y1="98" x2="224" y2="98" stroke="#252D3D" stroke-width="1.2" />
+
+            <!-- Front Hood Creases & BMW Roundel -->
+            <path d="M 260,55 L 316,64 C 322,74 322,86 316,96 L 260,105" stroke="#37455E" stroke-width="1.2" fill="none" opacity="0.6" />
+            <circle cx="318" cy="80" r="3.5" fill="#1687FF" stroke="#FFFFFF" stroke-width="0.8" />
+
+            <!-- Front Headlights (Electric Blue/Cyan Accent) -->
+            <path d="M 320,50 L 328,58" stroke="#00D2FF" stroke-width="3" stroke-linecap="round" />
+            <path d="M 320,110 L 328,102" stroke="#00D2FF" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Rear Tail Light Bar (Red M Accent) -->
+            <path d="M 60,52 L 56,64 L 56,96 L 60,108" stroke="#F05252" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+
+        <!-- Bottom Reading Stations (Rear Right on Left, Front Right on Right) -->
+        <div class="tpms-row tpms-bottom-stations">
           <div class="tpms-station rr">
-            <div class="station-title">Right Rear</div>
-            <div class="station-value"><span id="telemetry-tire-rr">32.1</span><span class="station-unit">psi</span></div>
+            <span class="tpms-label">Right Rear</span>
+            <div class="tpms-value-wrap">
+              <span id="telemetry-tire-rr" class="tpms-val text-white">{{ latest_telemetry.tire_pressure_rr|round(1) if latest_telemetry else '32.5' }}</span>
+              <span class="tpms-unit">psi</span>
+            </div>
           </div>
-
           <div class="tpms-station rf">
-            <div class="station-title">Right Front</div>
-            <div class="station-value"><span id="telemetry-tire-fr">32.0</span><span class="station-unit">psi</span></div>
+            <span class="tpms-label">Right Front</span>
+            <div class="tpms-value-wrap">
+              <span id="telemetry-tire-fr" class="tpms-val text-white">{{ latest_telemetry.tire_pressure_fr|round(1) if latest_telemetry else '32.5' }}</span>
+              <span class="tpms-unit">psi</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="text-center text-muted small mt-2">
+      <div class="text-center text-muted small mt-2 pt-1 border-top border-secondary border-opacity-10">
         Direct TPMS Sensors • Cold Target: 32.0 psi
       </div>
     </div>
