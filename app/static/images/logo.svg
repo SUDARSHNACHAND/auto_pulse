@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="100%" height="100%">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D2FF" />
+      <stop offset="50%" stop-color="#1687FF" />
+      <stop offset="100%" stop-color="#0D6EFD" />
+    </linearGradient>
+    <linearGradient id="mStripes" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00A2E8" />
+      <stop offset="50%" stop-color="#16388E" />
+      <stop offset="100%" stop-color="#ED1C24" />
+    </linearGradient>
+  </defs>
+
+  <!-- Pulse Icon Symbol -->
+  <g transform="translate(10, 8)">
+    <rect x="0" y="0" width="48" height="48" rx="12" fill="#171C25" stroke="#252D3D" stroke-width="1.5"/>
+    <!-- ECG / Automotive Pulse line -->
+    <path d="M 6,24 L 14,24 L 19,12 L 25,36 L 31,18 L 36,26 L 42,24" 
+          stroke="url(#logoGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Center pulse node -->
+    <circle cx="25" cy="36" r="3" fill="#00D2FF"/>
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="68" y="34" fill="#F5F7FA" font-family="'Inter', sans-serif" font-weight="900" font-size="24" letter-spacing="1.5">AUTO<tspan fill="#1687FF">PULSE</tspan></text>
+  
+  <!-- M-Performance inspired badge line -->
+  <rect x="68" y="42" width="60" height="3" fill="url(#mStripes)" rx="1.5"/>
+  <text x="134" y="45" fill="#929BAA" font-family="'Inter', sans-serif" font-weight="600" font-size="9" letter-spacing="2">VEHICLE HEALTH MONITORING</text>
+</svg>

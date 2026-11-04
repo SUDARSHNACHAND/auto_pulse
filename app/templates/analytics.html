@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Reports – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Fleet Analytics & Health Reports</h3>
+    <div class="text-secondary small">Long-term telemetry aggregation, maintenance expenditures, and multi-vehicle comparison</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/api/analytics/export{% if selected_vehicle %}?vehicle_id={{ selected_vehicle.id }}{% endif %}" class="btn btn-auto-primary">
+      <i class="bi bi-file-earmark-arrow-down me-1"></i> Export CSV Audit Report
+    </a>
+  </div>
+</div>
+
+<!-- DATA LABEL BANNER -->
+<div class="auto-card mb-4 py-2 border-warning bg-opacity-10 bg-warning">
+  <div class="d-flex align-items-center gap-2 small text-warning">
+    <i class="bi bi-info-circle-fill"></i>
+    <span><strong>DATASET LABEL:</strong> Analytical data aggregates physics-modeled telemetry and Condition Based Service records for registered garage vehicles.</span>
+  </div>
+</div>
+
+<!-- GARAGE MULTI-CAR COMPARISON CHART -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-bar-chart-fill text-primary"></i> Multi-Vehicle Health & Expense Comparison</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">All Preloaded Vehicles</span>
+  </div>
+  <div style="height: 340px;">
+    <canvas id="garage-comparison-chart"></canvas>
+  </div>
+</div>
+
+<!-- TELEMETRY & LIFETIME STATS -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-pie-chart text-info"></i> Maintenance Cost Distribution</h5>
+      </div>
+      <div class="p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-white">BMW M4 Competition (Brakes & Oil)</span>
+          <span class="fw-bold text-warning">$770.00</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-white">BMW M2 Coupe (CBS & Oil)</span>
+          <span class="fw-bold text-warning">$430.00</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="text-white">MINI Cooper S (Coolant & Tires)</span>
+          <span class="fw-bold text-warning">$275.00</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-white">BMW M5 Sedan (PHEV HV Battery Check)</span>
+          <span class="fw-bold text-warning">$220.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-clipboard-data text-success"></i> Fleet Summary Metrics</h5>
+      </div>
+      <div class="list-group list-group-flush small">
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Total Garage Vehicles:</span>
+          <span class="fw-bold text-white">{{ kpis.total_vehicles }} Registered</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Average Garage Health Index:</span>
+          <span class="fw-bold text-success">{{ kpis.garage_health_percentage }}%</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Total Logged Service Spend:</span>
+          <span class="fw-bold text-white">$1,695.00 USD</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Average Powertrain Fuel Efficiency:</span>
+          <span class="fw-bold text-info">7.2 L/100km</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const res = await fetch('/api/analytics/garage');
+      if (res.ok) {
+        const data = await res.json();
+        AutomotiveCharts.initGarageComparisonChart(
+          'garage-comparison-chart',
+          data.labels,
+          data.health_scores,
+          data.maintenance_costs
+        );
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

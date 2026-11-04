@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard – AutoPulse{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Administrative Operations & Diagnostics</h3>
+    <div class="text-secondary small">System telemetry daemon status, database capacity, and security controls</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/users" class="btn btn-auto-primary">
+      <i class="bi bi-people-fill me-1"></i> Manage Users
+    </a>
+    <a href="/admin/logs" class="btn btn-auto-outline">
+      <i class="bi bi-journal-text me-1"></i> View Audit Logs
+    </a>
+  </div>
+</div>
+
+<!-- SYSTEM STATUS CARDS -->
+<div class="row g-3 mb-4" id="system-stats-container">
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Daemon Status</div>
+      <div class="fs-4 fw-bold text-success d-flex align-items-center gap-2">
+        <span class="status-dot bg-success" style="width: 10px; height: 10px;"></span> ONLINE
+      </div>
+      <div class="text-muted small mt-1">Background telemetry worker active</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Active Streams</div>
+      <div class="fs-4 fw-bold text-primary" id="admin-active-adapters">4 Streams</div>
+      <div class="text-muted small mt-1">Isolated room pipelines</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Telemetry Interval</div>
+      <div class="fs-4 fw-bold text-info" id="admin-telemetry-interval">1.50 sec</div>
+      <div class="text-muted small mt-1">Configured broadcast rate</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Memory Footprint</div>
+      <div class="fs-4 fw-bold text-warning" id="admin-memory-rss">-- MB</div>
+      <div class="text-muted small mt-1">Process RSS memory</div>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASE INVENTORY BREAKDOWN -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-database-fill-check text-primary"></i> Database Record Statistics</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">SQLAlchemy ORM</span>
+  </div>
+  <div class="row g-3 text-center" id="db-stats-row">
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-white" id="stat-users">-</div>
+        <div class="text-secondary small">Users</div>
+      </div>
+    </div>
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-primary" id="stat-vehicles">-</div>
+        <div class="text-secondary small">Vehicles</div>
+      </div>
+    </div>
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-info" id="stat-telemetry">-</div>
+        <div class="text-secondary small">Telemetry</div>
+      </div>
+    </div>
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-warning" id="stat-dtcs">-</div>
+        <div class="text-secondary small">DTC Codes</div>
+      </div>
+    </div>
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-success" id="stat-maintenance">-</div>
+        <div class="text-secondary small">Service Tasks</div>
+      </div>
+    </div>
+    <div class="col-md-2 col-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="fs-3 fw-bold text-danger" id="stat-alerts">-</div>
+        <div class="text-secondary small">Alerts</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const res = await fetch('/api/admin/system');
+      if (res.ok) {
+        const data = await res.json();
+        document.getElementById('admin-active-adapters').innerText = data.telemetry_engine.active_adapters + ' Active';
+        document.getElementById('admin-telemetry-interval').innerText = data.telemetry_engine.interval_seconds + ' sec';
+        document.getElementById('admin-memory-rss').innerText = data.process_metrics.memory_rss_mb + ' MB';
+
+        document.getElementById('stat-users').innerText = data.database_statistics.total_users;
+        document.getElementById('stat-vehicles').innerText = data.database_statistics.total_vehicles;
+        document.getElementById('stat-telemetry').innerText = data.database_statistics.telemetry_snapshots;
+        document.getElementById('stat-dtcs').innerText = data.database_statistics.diagnostic_codes;
+        document.getElementById('stat-maintenance').innerText = data.database_statistics.maintenance_tasks;
+        document.getElementById('stat-alerts').innerText = data.database_statistics.total_alerts;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

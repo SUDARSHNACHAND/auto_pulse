@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}System Activity Logs – AutoPulse Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-white mb-1">System Audit & Activity Logs</h3>
+  <div class="text-secondary small">Comprehensive audit trail of logins, administrative events, and vehicle modifications</div>
+</div>
+
+<div class="auto-card">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-shield-shaded text-primary"></i> Activity Stream (Past 100 Events)</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">Tamper-Evident DB Store</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-auto">
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Action</th>
+          <th>Operator</th>
+          <th>Resource Target</th>
+          <th>IP Address</th>
+          <th>Event Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if logs %}
+          {% for log in logs %}
+          <tr>
+            <td class="font-monospace text-secondary small">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else '' }}</td>
+            <td>
+              <span class="badge bg-dark border border-secondary text-white">{{ log.action }}</span>
+            </td>
+            <td>
+              <strong class="text-white small">{{ log.user.username if log.user else 'System' }}</strong>
+            </td>
+            <td class="text-info small">{{ log.target_resource or 'Global' }}</td>
+            <td class="font-monospace text-secondary small">{{ log.ip_address or '127.0.0.1' }}</td>
+            <td class="text-secondary small">{{ log.details or '-' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">No activity events recorded yet.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

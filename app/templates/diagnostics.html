@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnostics – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Vehicle Diagnostics & ECU Scanner</h3>
+    <div class="text-secondary small">SAE J1979 Diagnostic Trouble Codes (DTC), live powertrain telemetry, and ECU memory</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-auto-outline" id="scan-ecu-btn">
+      <i class="bi bi-search me-1"></i> Scan ECU PIDs
+    </button>
+    <button class="btn btn-danger btn-sm px-3" id="clear-dtc-btn">
+      <i class="bi bi-trash-fill me-1"></i> Clear DTC Codes
+    </button>
+  </div>
+</div>
+
+{% if selected_vehicle %}
+<!-- DIAGNOSTICS OVERVIEW TILES -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">MIL Status (Check Engine)</div>
+      <div class="d-flex align-items-center gap-2">
+        {% if dtcs and dtcs|length > 0 %}
+          <i class="bi bi-exclamation-octagon-fill text-danger fs-3"></i>
+          <div>
+            <div class="fs-5 fw-bold text-danger">MIL ACTIVE (FAULT)</div>
+            <div class="text-muted small">{{ dtcs|length }} code(s) stored</div>
+          </div>
+        {% else %}
+          <i class="bi bi-check-circle-fill text-success fs-3"></i>
+          <div>
+            <div class="fs-5 fw-bold text-success">MIL OFF (NOMINAL)</div>
+            <div class="text-muted small">No active powertrain faults</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Engine Coolant Temp</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-primary" id="telemetry-coolant-temp">88.0</span>
+        <span class="metric-unit">°C</span>
+      </div>
+      <div class="text-muted small mt-1">Normal Range: 85°C – 102°C</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Calculated Engine Load</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-info" id="telemetry-engine-load">22.0</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="text-muted small mt-1">SAE PID 0104</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Aux Battery Health</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-success" id="telemetry-battery-voltage">12.6</span>
+        <span class="metric-unit">V</span>
+      </div>
+      <div class="text-muted small mt-1">12V AGM/LiFePO4 Circuit</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIAGNOSTIC TROUBLE CODES (DTC) TABLE -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title">
+      <i class="bi bi-bug-fill text-warning"></i> Stored Diagnostic Trouble Codes (Mode 03 / Mode 07)
+    </h5>
+    <span class="badge bg-dark border border-secondary text-secondary">
+      {{ dtcs|length }} Records Active
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-auto">
+      <thead>
+        <tr>
+          <th>DTC Code</th>
+          <th>Subsystem</th>
+          <th>Severity</th>
+          <th>Description & Condition</th>
+          <th>Status</th>
+          <th>Detected At</th>
+        </tr>
+      </thead>
+      <tbody id="dtc-table-body">
+        {% if dtcs %}
+          {% for d in dtcs %}
+          <tr class="dtc-row">
+            <td><strong class="font-monospace text-primary fs-6">{{ d.dtc_code }}</strong></td>
+            <td><span class="badge bg-dark border border-secondary">{{ d.system }}</span></td>
+            <td>
+              <span class="badge bg-{{ 'danger' if d.severity == 'critical' else ('warning text-dark' if d.severity == 'warning' else 'info text-dark') }}">
+                {{ d.severity|upper }}
+              </span>
+            </td>
+            <td>
+              <div class="fw-semibold text-white">{{ d.description }}</div>
+            </td>
+            <td>
+              <span class="status-pill {{ 'disconnected' if d.status == 'active' else 'connected' }}">
+                {{ d.status|upper }}
+              </span>
+            </td>
+            <td class="text-muted small">{{ d.detected_at.strftime('%Y-%m-%d %H:%M') if d.detected_at else 'Recent' }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">
+              <i class="bi bi-shield-check text-success fs-2 d-block mb-2"></i>
+              No diagnostic trouble codes detected in ECU memory.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SENSOR BUS MONITORING -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-activity text-primary"></i> Powertrain Sensor Readings</h5>
+        <span class="mode-badge simulated">SIMULATED SENSORS</span>
+      </div>
+      <div class="list-group list-group-flush small">
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Engine Speed (RPM) [PID 010C]:</span>
+          <span class="fw-bold" id="telemetry-rpm">750 RPM</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Vehicle Ground Speed [PID 010D]:</span>
+          <span class="fw-bold" id="telemetry-speed">0 km/h</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Engine Block Temperature:</span>
+          <span class="fw-bold" id="telemetry-engine-temp">90.0 °C</span>
+        </div>
+        <div class="list-group-item bg-transparent text-white border-secondary px-0 d-flex justify-content-between">
+          <span class="text-secondary">Fuel Rail Consumption:</span>
+          <span class="fw-bold" id="telemetry-consumption">8.5 L/100km</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-sliders text-info"></i> Simulation Fault Injector</h5>
+        <span class="badge bg-warning bg-opacity-25 text-warning">Testing Tool</span>
+      </div>
+      <p class="text-secondary small">
+        Inject simulated faults into the vehicle's telemetry stream to test alerting, cooldowns, and ECU responses:
+      </p>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <button class="btn btn-sm btn-outline-danger" onclick="TelemetryClient.injectSimulationEvent('overheat')">
+          <i class="bi bi-thermometer-high me-1"></i> Inject Overheating (P0217)
+        </button>
+        <button class="btn btn-sm btn-outline-warning" onclick="TelemetryClient.injectSimulationEvent('low_battery')">
+          <i class="bi bi-battery-alert me-1"></i> Inject Low Voltage (P0562)
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="TelemetryClient.injectSimulationEvent('misfire')">
+          <i class="bi bi-fire me-1"></i> Inject Cylinder Misfire (P0300)
+        </button>
+        <button class="btn btn-sm btn-outline-success" onclick="TelemetryClient.injectSimulationEvent('clear_faults')">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Fault Injections
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('scan-ecu-btn').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/api/vehicles/{{ selected_vehicle.id }}/diagnostics/scan', { method: 'POST' });
+      const data = await res.json();
+      AutoPulse.showToast(`ECU Scan complete. ${data.found_codes} codes found.`, 'info');
+      setTimeout(() => window.location.reload(), 1200);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  document.getElementById('clear-dtc-btn').addEventListener('click', async () => {
+    if (!confirm('Clear all stored diagnostic trouble codes from ECU memory?')) return;
+    try {
+      const res = await fetch('/api/vehicles/{{ selected_vehicle.id }}/diagnostics/clear', { method: 'POST' });
+      const data = await res.json();
+      AutoPulse.showToast(data.message, 'success');
+      setTimeout(() => window.location.reload(), 1000);
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

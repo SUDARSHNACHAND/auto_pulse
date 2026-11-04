@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Alert & Notification Center</h3>
+    <div class="text-secondary small">Real-time ECU threshold monitoring, DTC triggers, and notification lifecycle</div>
+  </div>
+  <button class="btn btn-auto-outline text-danger border-secondary" id="clear-resolved-alerts-btn">
+    <i class="bi bi-trash me-1"></i> Clear Resolved Alerts
+  </button>
+</div>
+
+<!-- ALERT FILTER PILLS -->
+<div class="auto-card mb-4 py-3">
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="text-secondary small fw-bold me-2">PRIORITY FILTER:</span>
+    <button class="btn btn-sm btn-auto-outline filter-btn active" data-filter="all">All Alerts</button>
+    <button class="btn btn-sm btn-outline-danger filter-btn" data-filter="critical">Critical Only</button>
+    <button class="btn btn-sm btn-outline-warning filter-btn" data-filter="warning">Warnings</button>
+    <button class="btn btn-sm btn-outline-info filter-btn" data-filter="informational">Informational</button>
+  </div>
+</div>
+
+<!-- ALERTS LIST -->
+<div class="auto-card">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-bell text-primary"></i> Notification Log & Health Triggers</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">
+      {{ alerts|length }} Total Records
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-auto">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>Vehicle</th>
+          <th>Alert Category</th>
+          <th>Title & Condition</th>
+          <th>Triggered</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="alerts-table-body">
+        {% if alerts %}
+          {% for a in alerts %}
+          <tr class="alert-row" data-priority="{{ a.priority }}" data-status="{{ a.status }}">
+            <td>
+              <span class="badge bg-{{ 'danger' if a.priority == 'critical' else ('warning text-dark' if a.priority == 'warning' else 'info text-dark') }}">
+                {{ a.priority|upper }}
+              </span>
+            </td>
+            <td>
+              <strong class="text-white">{{ a.vehicle.make }} {{ a.vehicle.model }}</strong>
+              <div class="text-muted small">{{ a.vehicle.license_plate }}</div>
+            </td>
+            <td>
+              <span class="badge bg-dark border border-secondary text-capitalize">{{ a.category }}</span>
+            </td>
+            <td>
+              <div class="fw-bold text-white">{{ a.title }}</div>
+              <div class="text-secondary small">{{ a.message }}</div>
+            </td>
+            <td class="text-muted small">
+              {{ a.triggered_at.strftime('%Y-%m-%d %H:%M:%S') if a.triggered_at else '' }}
+            </td>
+            <td>
+              <span class="status-pill {{ 'disconnected' if a.status == 'active' else ('standby' if a.status == 'acknowledged' else 'connected') }}">
+                {{ a.status|capitalize }}
+              </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                {% if a.status == 'active' %}
+                <button class="btn btn-sm btn-auto-outline text-warning" title="Acknowledge" onclick="AutoPulse.acknowledgeAlert({{ a.id }}, this)">
+                  Acknowledge
+                </button>
+                {% endif %}
+                {% if a.status != 'resolved' %}
+                <button class="btn btn-sm btn-auto-outline text-success" title="Resolve" onclick="AutoPulse.resolveAlert({{ a.id }}, this)">
+                  Resolve
+                </button>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-shield-check text-success fs-1 d-block mb-2"></i>
+              No alerts active in garage. All vehicle systems operating within nominal limits.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Filter buttons logic
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.getAttribute('data-filter');
+
+      document.querySelectorAll('.alert-row').forEach(row => {
+        const priority = row.getAttribute('data-priority');
+        if (filter === 'all' || priority === filter) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Clear resolved
+  document.getElementById('clear-resolved-alerts-btn').addEventListener('click', async () => {
+    if (!confirm('Clear all resolved alert records from log?')) return;
+    try {
+      const res = await fetch('/api/alerts/clear-resolved', { method: 'POST' });
+      if (res.ok) window.location.reload();
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: autopulse
+  labels:
+    app.kubernetes.io/name: autopulse
+    app.kubernetes.io/part-of: autopulse-platform

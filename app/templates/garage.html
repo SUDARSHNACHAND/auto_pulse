@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}My Garage – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">My Garage</h3>
+    <div class="text-secondary small">Registered vehicles, hardware connections, and fleet health profiles</div>
+  </div>
+  <button class="btn btn-auto-primary" data-bs-toggle="modal" data-bs-target="#addVehicleModal">
+    <i class="bi bi-plus-lg me-1"></i> Register New Vehicle
+  </button>
+</div>
+
+<!-- SEARCH AND FILTER BAR -->
+<div class="auto-card mb-4 py-3">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-search"></i></span>
+        <input type="text" id="garage-search-input" class="form-control form-auto-control" placeholder="Search by model, VIN, or license plate...">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select id="garage-powertrain-filter" class="form-select form-auto-control">
+        <option value="">All Powertrains</option>
+        <option value="petrol">Petrol (Turbo / Twin-Turbo)</option>
+        <option value="hybrid">Plug-in Hybrid (PHEV)</option>
+        <option value="electric">Battery Electric (BEV)</option>
+      </select>
+    </div>
+    <div class="col-md-3 text-md-end text-secondary small">
+      Showing <strong class="text-white" id="vehicle-count-display">{{ vehicles|length }}</strong> vehicles
+    </div>
+  </div>
+</div>
+
+<!-- VEHICLE CARDS GRID -->
+<div class="row g-4" id="garage-cards-container">
+  {% for v in vehicles %}
+  <div class="col-xl-3 col-lg-4 col-md-6 vehicle-grid-item" 
+       data-model="{{ v.model|lower }}" 
+       data-vin="{{ v.vin|lower }}" 
+       data-plate="{{ v.license_plate|lower }}"
+       data-powertrain="{{ v.powertrain_type }}">
+    <div class="garage-vehicle-card {% if selected_vehicle and selected_vehicle.id == v.id %}selected-card{% endif %}">
+      <div class="card-m-stripe"></div>
+      
+      <!-- Vehicle Image Preview -->
+      <div class="vehicle-img-preview" onclick="AutoPulse.selectVehicle({{ v.id }})">
+        <img src="{{ v.image_url }}" alt="{{ v.model }}" loading="lazy">
+      </div>
+
+      <!-- Card Details -->
+      <div class="vehicle-card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h5 class="fw-bold text-white mb-0">{{ v.make }} {{ v.model }}</h5>
+            <span class="text-secondary small">{{ v.year }} • {{ v.transmission }}</span>
+          </div>
+          <span class="status-pill {{ v.connection_status }}">
+            <span class="status-dot"></span> {{ v.connection_status }}
+          </span>
+        </div>
+
+        <div class="p-2 rounded bg-dark border border-secondary mb-3 small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-secondary">VIN:</span>
+            <span class="text-white font-monospace">{{ v.vin }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-secondary">Plate:</span>
+            <span class="text-white fw-bold">{{ v.license_plate }}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-secondary">Engine:</span>
+            <span class="text-white text-truncate ms-2" style="max-width: 150px;">{{ v.engine_type }}</span>
+          </div>
+        </div>
+
+        <!-- Health Progress Bar -->
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="text-secondary">Vehicle Health:</span>
+            <span class="fw-bold text-{{ 'success' if v.health_percentage >= 90 else ('warning' if v.health_percentage >= 75 else 'danger') }}">
+              {{ v.health_percentage }}%
+            </span>
+          </div>
+          <div class="progress" style="height: 6px; background-color: #252D3D;">
+            <div class="progress-bar bg-{{ 'success' if v.health_percentage >= 90 else ('warning' if v.health_percentage >= 75 else 'danger') }}" 
+                 role="progressbar" style="width: {{ v.health_percentage }}%;"></div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center text-muted small mb-3">
+          <span><i class="bi bi-speedometer2"></i> {{ v.mileage|round(1) }} km</span>
+          <span><i class="bi bi-clock"></i> {{ v.last_seen.strftime('%d %b') if v.last_seen else 'Active' }}</span>
+        </div>
+
+        <!-- Card Actions -->
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-auto-primary flex-grow-1" onclick="AutoPulse.selectVehicle({{ v.id }})">
+            {% if selected_vehicle and selected_vehicle.id == v.id %}
+              <i class="bi bi-check2-circle me-1"></i> Active
+            {% else %}
+              <i class="bi bi-arrow-right-circle me-1"></i> Select Car
+            {% endif %}
+          </button>
+          <a href="/vehicles/{{ v.id }}" class="btn btn-sm btn-auto-outline" title="Details">
+            <i class="bi bi-eye"></i>
+          </a>
+          <button class="btn btn-sm btn-auto-outline text-danger border-secondary" title="Delete" onclick="confirmDeleteVehicle({{ v.id }}, '{{ v.make }} {{ v.model }}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ADD VEHICLE MODAL -->
+<div class="modal fade" id="addVehicleModal" tabindex="-1" aria-labelledby="addVehicleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark text-white border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold" id="addVehicleModalLabel"><i class="bi bi-plus-circle text-primary me-2"></i> Register New Vehicle</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="addVehicleForm">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">MAKE</label>
+              <input type="text" name="make" class="form-control form-auto-control" value="BMW" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">MODEL</label>
+              <input type="text" name="model" class="form-control form-auto-control" placeholder="e.g. M3 Competition" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">YEAR</label>
+              <input type="number" name="year" class="form-control form-auto-control" value="2024" min="2000" max="2030" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">VIN (17 CHARS)</label>
+              <input type="text" name="vin" class="form-control form-auto-control font-monospace" placeholder="WBS..." maxlength="17" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">LICENSE PLATE</label>
+              <input type="text" name="license_plate" class="form-control form-auto-control" placeholder="M-XX 1234" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">ENGINE SPECIFICATION</label>
+              <input type="text" name="engine_type" class="form-control form-auto-control" value="3.0L M TwinPower Turbo Inline-6" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-secondary small fw-bold">DISPLACEMENT (L)</label>
+              <input type="number" step="0.1" name="engine_displacement" class="form-control form-auto-control" value="3.0" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-secondary small fw-bold">POWERTRAIN</label>
+              <select name="powertrain_type" class="form-select form-auto-control">
+                <option value="petrol">Petrol</option>
+                <option value="hybrid">Plug-in Hybrid (PHEV)</option>
+                <option value="electric">Electric (BEV)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">TRANSMISSION</label>
+              <input type="text" name="transmission" class="form-control form-auto-control" value="8-Speed M Steptronic" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">ODOMETER (KM)</label>
+              <input type="number" name="mileage" class="form-control form-auto-control" value="5000">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-auto-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-auto-primary">Register Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE MODAL -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-white border-danger">
+      <div class="modal-header border-danger">
+        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Vehicle Deletion</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to remove <strong id="delete-vehicle-name-label" class="text-white"></strong> from your garage?</p>
+        <p class="text-secondary small">This will delete all telemetry history, diagnostic codes, and maintenance records for this car.</p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-auto-outline" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="confirm-delete-action-btn" class="btn btn-danger">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let targetDeleteVehicleId = null;
+
+  function confirmDeleteVehicle(id, name) {
+    targetDeleteVehicleId = id;
+    document.getElementById('delete-vehicle-name-label').innerText = name;
+    new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+  }
+
+  document.getElementById('confirm-delete-action-btn').addEventListener('click', async () => {
+    if (!targetDeleteVehicleId) return;
+    try {
+      const res = await fetch(`/api/vehicles/${targetDeleteVehicleId}`, { method: 'DELETE' });
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to delete vehicle');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  // Client-side search and filtering
+  const searchInput = document.getElementById('garage-search-input');
+  const filterSelect = document.getElementById('garage-powertrain-filter');
+  const cards = document.querySelectorAll('.vehicle-grid-item');
+
+  function filterGarage() {
+    const q = searchInput.value.toLowerCase().trim();
+    const pt = filterSelect.value;
+    let visible = 0;
+
+    cards.forEach(card => {
+      const model = card.getAttribute('data-model');
+      const vin = card.getAttribute('data-vin');
+      const plate = card.getAttribute('data-plate');
+      const powertrain = card.getAttribute('data-powertrain');
+
+      const matchesQuery = !q || model.includes(q) || vin.includes(q) || plate.includes(q);
+      const matchesPt = !pt || powertrain === pt;
+
+      if (matchesQuery && matchesPt) {
+        card.style.display = 'block';
+        visible++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    document.getElementById('vehicle-count-display').innerText = visible;
+  }
+
+  searchInput.addEventListener('input', filterGarage);
+  filterSelect.addEventListener('change', filterGarage);
+
+  // Add Vehicle Form Submit
+  document.getElementById('addVehicleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const payload = Object.fromEntries(formData.entries());
+
+    try {
+      const res = await fetch('/api/vehicles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        alert(data.error || 'Failed to register vehicle');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error creating vehicle');
+    }
+  });
+</script>
+{% endblock %}

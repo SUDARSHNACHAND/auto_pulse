@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Maintenance & Service Management</h3>
+    <div class="text-secondary small">Condition Based Service (CBS), routine intervals, and expense tracking</div>
+  </div>
+  <button class="btn btn-auto-primary" data-bs-toggle="modal" data-bs-target="#logServiceModal">
+    <i class="bi bi-plus-lg me-1"></i> Log / Schedule Service
+  </button>
+</div>
+
+{% if selected_vehicle %}
+<!-- SERVICE INTERVAL REMINDER CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-secondary small fw-bold text-uppercase">Engine Oil Flush</span>
+        <i class="bi bi-droplet-fill text-warning fs-5"></i>
+      </div>
+      <div class="fs-4 fw-bold text-white mb-1">In 1,580 km</div>
+      <div class="text-secondary small">BMW Longlife-04 (0W-30)</div>
+      <div class="progress mt-2" style="height: 5px; background: #252D3D;">
+        <div class="progress-bar bg-warning" style="width: 82%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-secondary small fw-bold text-uppercase">Brake Pad Wear</span>
+        <i class="bi bi-disc text-primary fs-5"></i>
+      </div>
+      <div class="fs-4 fw-bold text-success mb-1">In 8,400 km</div>
+      <div class="text-secondary small">Front & Rear Sensor Nominal</div>
+      <div class="progress mt-2" style="height: 5px; background: #252D3D;">
+        <div class="progress-bar bg-success" style="width: 45%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-secondary small fw-bold text-uppercase">Coolant Maintenance</span>
+        <i class="bi bi-thermometer-half text-info fs-5"></i>
+      </div>
+      <div class="fs-4 fw-bold text-success mb-1">Optimal</div>
+      <div class="text-secondary small">System Pressure Checked</div>
+      <div class="progress mt-2" style="height: 5px; background: #252D3D;">
+        <div class="progress-bar bg-info" style="width: 30%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-secondary small fw-bold text-uppercase">Spark Plug Replacement</span>
+        <i class="bi bi-lightning text-danger fs-5"></i>
+      </div>
+      <div class="fs-4 fw-bold text-white mb-1">In 12,000 km</div>
+      <div class="text-secondary small">M High-Performance Plugs</div>
+      <div class="progress mt-2" style="height: 5px; background: #252D3D;">
+        <div class="progress-bar bg-primary" style="width: 25%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAINTENANCE RECORDS TABLE -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-clock-history text-primary"></i> Service Log & Upcoming Schedule</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">
+      {{ maintenance_records|length }} Records
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table-auto">
+      <thead>
+        <tr>
+          <th>Service Item</th>
+          <th>Type</th>
+          <th>Odometer</th>
+          <th>Due / Completed Date</th>
+          <th>Cost</th>
+          <th>Service Partner</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if maintenance_records %}
+          {% for m in maintenance_records %}
+          <tr>
+            <td>
+              <div class="fw-bold text-white">{{ m.title }}</div>
+              <div class="text-muted small">{{ m.description or 'Scheduled procedure' }}</div>
+            </td>
+            <td>
+              <span class="badge bg-dark border border-secondary text-capitalize">{{ m.service_type }}</span>
+            </td>
+            <td class="font-monospace text-white">{{ m.mileage_at_service|round(1) }} km</td>
+            <td>
+              {% if m.status == 'completed' %}
+                <span class="text-success small"><i class="bi bi-check-circle me-1"></i> {{ m.completed_date }}</span>
+              {% else %}
+                <span class="text-warning small"><i class="bi bi-calendar-event me-1"></i> {{ m.due_date }}</span>
+              {% endif %}
+            </td>
+            <td class="fw-bold text-white">${{ m.cost|round(2) }}</td>
+            <td class="text-secondary small">{{ m.service_provider }}</td>
+            <td>
+              <span class="status-pill {{ 'connected' if m.status == 'completed' else ('disconnected' if m.status == 'overdue' else 'standby') }}">
+                <span class="status-dot"></span> {{ m.status|capitalize }}
+              </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                {% if m.status != 'completed' %}
+                <button class="btn btn-sm btn-outline-success" title="Mark Completed" onclick="completeService({{ m.id }})">
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                {% endif %}
+                <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteService({{ m.id }})">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">
+              No maintenance records logged for this vehicle.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- LOG SERVICE MODAL -->
+<div class="modal fade" id="logServiceModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-dark text-white border-secondary">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold"><i class="bi bi-tools text-primary me-2"></i> Schedule / Log Service Record</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="createServiceForm">
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label text-secondary small fw-bold">SERVICE TITLE</label>
+              <input type="text" name="title" class="form-control form-auto-control" placeholder="e.g. Engine Oil & Microfilter Service" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">SERVICE TYPE</label>
+              <select name="service_type" class="form-select form-auto-control">
+                <option value="oil">Engine Oil</option>
+                <option value="brakes">Brakes</option>
+                <option value="tires">Tires</option>
+                <option value="battery">Battery / Electrical</option>
+                <option value="coolant">Coolant System</option>
+                <option value="inspection">CBS Inspection</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">MILEAGE AT SERVICE (KM)</label>
+              <input type="number" name="mileage_at_service" class="form-control form-auto-control" value="{{ selected_vehicle.mileage|round(0) if selected_vehicle else 10000 }}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">ESTIMATED COST ($)</label>
+              <input type="number" step="0.01" name="cost" class="form-control form-auto-control" value="250.00">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-secondary small fw-bold">DUE DATE</label>
+              <input type="date" name="due_date" class="form-control form-auto-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">SERVICE PROVIDER</label>
+              <input type="text" name="service_provider" class="form-control form-auto-control" value="BMW Authorized Service Partner">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label text-secondary small fw-bold">STATUS</label>
+              <select name="status" class="form-select form-auto-control">
+                <option value="scheduled">Scheduled</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label text-secondary small fw-bold">DESCRIPTION & NOTES</label>
+              <textarea name="description" class="form-control form-auto-control" rows="2" placeholder="OEM parts utilized, inspection findings, warranty notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-auto-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-auto-primary">Log Service Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('createServiceForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const payload = Object.fromEntries(formData.entries());
+
+    try {
+      const res = await fetch('/api/vehicles/{{ selected_vehicle.id }}/maintenance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to save maintenance record');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  });
+
+  async function completeService(id) {
+    if (!confirm('Mark this service task as completed?')) return;
+    try {
+      const res = await fetch(`/api/maintenance/${id}/complete`, { method: 'POST' });
+      if (res.ok) window.location.reload();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function deleteService(id) {
+    if (!confirm('Permanently delete this service record?')) return;
+    try {
+      const res = await fetch(`/api/maintenance/${id}`, { method: 'DELETE' });
+      if (res.ok) window.location.reload();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+</script>
+{% endblock %}

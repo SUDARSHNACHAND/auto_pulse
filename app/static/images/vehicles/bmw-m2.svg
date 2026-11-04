@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bodyGradM2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2638" />
+      <stop offset="50%" stop-color="#0E131E" />
+      <stop offset="100%" stop-color="#05070B" />
+    </linearGradient>
+    <linearGradient id="mStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00A2E8" />
+      <stop offset="50%" stop-color="#16388E" />
+      <stop offset="100%" stop-color="#ED1C24" />
+    </linearGradient>
+    <linearGradient id="accentGlowM2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1687FF" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#1687FF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Ground Shadow -->
+  <ellipse cx="300" cy="205" rx="270" ry="14" fill="#000000" opacity="0.6"/>
+
+  <!-- Body Silhouette (BMW M2 G87 Coupe) -->
+  <path d="M 60,180 
+           L 50,165 C 55,145 75,135 110,130 
+           L 180,122 C 220,95 260,82 340,82 
+           C 400,82 445,95 480,125 
+           L 535,135 C 555,140 565,155 560,175 
+           L 550,185 L 485,185 
+           C 485,155 435,155 435,185 
+           L 190,185 
+           C 190,155 140,155 140,185 Z" 
+        fill="url(#bodyGradM2)" stroke="#2C384E" stroke-width="2"/>
+
+  <!-- Greenhouse Glass -->
+  <path d="M 205,122 L 265,92 C 320,90 380,90 435,122 Z" fill="#090E17" stroke="#1687FF" stroke-width="1.5" opacity="0.85"/>
+  <path d="M 320,92 L 320,122" stroke="#1C2433" stroke-width="2"/>
+
+  <!-- M Performance Accent Stripe -->
+  <rect x="220" y="142" width="160" height="4" fill="url(#mStripe)" opacity="0.9" rx="2"/>
+
+  <!-- Aerodynamic Features & Character Lines -->
+  <path d="M 110,132 L 180,145 L 440,145 L 530,136" stroke="#1687FF" stroke-width="1.2" opacity="0.4" fill="none"/>
+  <path d="M 480,125 L 555,150" stroke="#00A2E8" stroke-width="1" opacity="0.5" fill="none"/>
+
+  <!-- Front Lights (Laserlight Signature) -->
+  <path d="M 545,142 L 560,148 L 540,154 Z" fill="#1687FF" filter="url(#glow)"/>
+  <!-- Rear Tail Light -->
+  <path d="M 52,156 L 68,154 L 62,162 Z" fill="#F05252" filter="url(#glow)"/>
+
+  <!-- Front Wheel (Sport Rim with M Blue Caliper) -->
+  <circle cx="460" cy="185" r="34" fill="#080A0E" stroke="#1687FF" stroke-width="2.5"/>
+  <circle cx="460" cy="185" r="24" fill="#121620" stroke="#374359" stroke-width="1.5"/>
+  <circle cx="460" cy="185" r="8" fill="#1687FF"/>
+  <!-- Brake Caliper -->
+  <path d="M 444,175 A 18 18 0 0 1 454,165" stroke="#1687FF" stroke-width="5" fill="none"/>
+
+  <!-- Rear Wheel -->
+  <circle cx="165" cy="185" r="34" fill="#080A0E" stroke="#1687FF" stroke-width="2.5"/>
+  <circle cx="165" cy="185" r="24" fill="#121620" stroke="#374359" stroke-width="1.5"/>
+  <circle cx="165" cy="185" r="8" fill="#1687FF"/>
+  <path d="M 149,175 A 18 18 0 0 1 159,165" stroke="#1687FF" stroke-width="5" fill="none"/>
+
+  <!-- Badge Text -->
+  <text x="300" y="55" fill="#F5F7FA" font-family="'Inter', sans-serif" font-weight="800" font-size="22" text-anchor="middle" letter-spacing="3">BMW M2 COUPE</text>
+  <text x="300" y="75" fill="#1687FF" font-family="'Inter', sans-serif" font-weight="600" font-size="12" text-anchor="middle" letter-spacing="1">3.0L TWIN-TURBO S58 • 453 HP</text>
+</svg>

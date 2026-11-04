@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Fuel Analytics – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Fuel Economy & Range Analytics</h3>
+    <div class="text-secondary small">Real-time fuel rail consumption, historical trip economy, and calculated driving range</div>
+  </div>
+  <span class="mode-badge simulated">SIMULATED FUEL DATA</span>
+</div>
+
+{% if selected_vehicle %}
+<!-- METRIC TILES -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Tank Level</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-primary" id="telemetry-fuel-level">75.0</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="progress mt-2" style="height: 6px; background: #252D3D;">
+        <div id="telemetry-fuel-bar" class="progress-bar bg-primary" style="width: 75%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Instantaneous Economy</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-info" id="telemetry-consumption">8.5</span>
+        <span class="metric-unit">L / 100km</span>
+      </div>
+      <div class="text-muted small mt-1">Real-time injector pulse model</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Average Trip Economy</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-success">9.6</span>
+        <span class="metric-unit">L / 100km</span>
+      </div>
+      <div class="text-muted small mt-1">Lifetime fleet average</div>
+    </div>
+  </div>
+
+  <div class="col-xl-3 col-md-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Estimated Driving Range</div>
+      <div class="d-flex align-items-baseline">
+        <span class="metric-value-lg text-warning">480</span>
+        <span class="metric-unit">km</span>
+      </div>
+      <div class="text-muted small mt-1">Based on current tank volume</div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORICAL FUEL CONSUMPTION CHART -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-graph-up-arrow text-primary"></i> Historical Fuel Efficiency Trend</h5>
+    <span class="badge bg-dark border border-secondary text-secondary">Past 7 Driving Sessions</span>
+  </div>
+  <div style="height: 320px;">
+    <canvas id="fuel-history-chart"></canvas>
+  </div>
+</div>
+
+<!-- VEHICLE EFFICIENCY SPECIFICATIONS -->
+<div class="auto-card">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-info-circle text-primary"></i> Powertrain Fuel Efficiency Profile</h5>
+  </div>
+  <div class="row g-3 text-secondary small">
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="text-muted text-uppercase">Fuel Grade Required</div>
+        <div class="fs-5 fw-bold text-white mt-1">98 RON (Premium Unleaded)</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="text-muted text-uppercase">Tank Usable Volume</div>
+        <div class="fs-5 fw-bold text-white mt-1">55.0 Liters</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary">
+        <div class="text-muted text-uppercase">CO2 Emissions (WLTP Combined)</div>
+        <div class="fs-5 fw-bold text-white mt-1">218 g/km</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AutomotiveCharts.initFuelChart(
+      'fuel-history-chart',
+      ['Trip 1', 'Trip 2', 'Trip 3', 'Trip 4', 'Trip 5', 'Trip 6', 'Trip 7'],
+      [10.2, 9.8, 11.4, 9.1, 10.5, 9.4, 8.8]
+    );
+  });
+</script>
+{% endblock %}

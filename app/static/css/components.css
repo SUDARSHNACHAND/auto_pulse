@@ -1,0 +1,267 @@
+/* AutoPulse Automotive Specialized UI Components */
+
+/* Status Indicators & Badges */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-pill.connected {
+  background-color: rgba(32, 201, 151, 0.12);
+  color: var(--color-success);
+  border: 1px solid rgba(32, 201, 151, 0.25);
+}
+.status-pill.connected .status-dot {
+  background-color: var(--color-success);
+  box-shadow: 0 0 6px var(--color-success);
+}
+
+.status-pill.disconnected {
+  background-color: rgba(240, 82, 82, 0.12);
+  color: var(--color-critical);
+  border: 1px solid rgba(240, 82, 82, 0.25);
+}
+.status-pill.disconnected .status-dot {
+  background-color: var(--color-critical);
+}
+
+.status-pill.standby {
+  background-color: rgba(245, 185, 66, 0.12);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 185, 66, 0.25);
+}
+.status-pill.standby .status-dot {
+  background-color: var(--color-warning);
+}
+
+/* Garage Vehicle Card Grid */
+.garage-vehicle-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  cursor: pointer;
+}
+
+.garage-vehicle-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-primary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 15px var(--accent-glow);
+}
+
+.garage-vehicle-card.selected-card {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--accent-primary), 0 10px 25px rgba(22, 135, 255, 0.25);
+}
+
+.garage-vehicle-card.selected-card::before {
+  content: 'ACTIVE VEHICLE';
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--accent-primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  letter-spacing: 0.8px;
+  z-index: 10;
+}
+
+.vehicle-img-preview {
+  width: 100%;
+  height: 180px;
+  background: radial-gradient(circle at center, #1C2433 0%, #0E131C 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.vehicle-img-preview img {
+  max-width: 90%;
+  max-height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.6));
+}
+
+.vehicle-card-body {
+  padding: 1.25rem;
+}
+
+/* Gauges Container */
+.gauge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.gauge-canvas {
+  width: 100% !important;
+  max-width: 220px;
+  height: 160px !important;
+}
+
+.gauge-value-overlay {
+  position: absolute;
+  bottom: 22px;
+  text-align: center;
+}
+
+.gauge-numeric {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.gauge-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Tire Pressure Diagram */
+.tire-diagram-container {
+  position: relative;
+  width: 220px;
+  height: 280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tire-chassis-graphic {
+  width: 90px;
+  height: 200px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  position: relative;
+}
+
+.tire-node {
+  position: absolute;
+  width: 70px;
+  background: #10141C;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.4rem 0.5rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.tire-node.fl { top: 10px; left: -85px; }
+.tire-node.fr { top: 10px; right: -85px; }
+.tire-node.rl { bottom: 10px; left: -85px; }
+.tire-node.rr { bottom: 10px; right: -85px; }
+
+.tire-psi-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.tire-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* Activity Timeline */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 6px;
+  width: 2px;
+  background-color: var(--border-color);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--accent-primary);
+}
+
+.timeline-item.critical .timeline-dot { border-color: var(--color-critical); }
+.timeline-item.warning .timeline-dot { border-color: var(--color-warning); }
+.timeline-item.success .timeline-dot { border-color: var(--color-success); }
+
+.timeline-content {
+  font-size: 0.88rem;
+}
+
+.timeline-time {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Notifications Drawer Dropdown */
+.notif-dropdown-menu {
+  width: 360px;
+  max-height: 480px;
+  overflow-y: auto;
+  background-color: #121620;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  border-radius: var(--radius-lg);
+  padding: 0;
+}
+
+.notif-item {
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  gap: 0.85rem;
+  transition: background var(--transition-speed);
+}
+
+.notif-item:hover {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.notif-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}

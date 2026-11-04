@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-white mb-1">User Profile & Account Security</h3>
+  <div class="text-secondary small">Manage personal credentials, role permissions, and active garage access</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="auto-card text-center">
+      <div class="card-m-stripe"></div>
+      <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem; font-weight: 800;">
+        {{ session.get('username', 'U')[0]|upper }}
+      </div>
+      <h5 class="fw-bold text-white mb-1">{{ session.get('username') }}</h5>
+      <span class="badge bg-primary px-3 py-1 text-uppercase">{{ session.get('role', 'driver') }}</span>
+      <p class="text-secondary small mt-3">Registered Fleet Operator</p>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="auto-card">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-shield-lock text-primary"></i> Account Credentials</h5>
+      </div>
+      <form id="profileForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label text-secondary small fw-bold">USERNAME</label>
+            <input type="text" class="form-control form-auto-control" value="{{ session.get('username') }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-secondary small fw-bold">ROLE</label>
+            <input type="text" class="form-control form-auto-control text-capitalize" value="{{ session.get('role') }}" disabled>
+          </div>
+          <div class="col-12">
+            <label class="form-label text-secondary small fw-bold">UPDATE PASSWORD</label>
+            <input type="password" id="new-password" class="form-control form-auto-control" placeholder="Enter new password (optional)" minlength="6">
+          </div>
+        </div>
+        <button type="button" id="save-profile-btn" class="btn btn-auto-primary mt-4">
+          <i class="bi bi-check2 me-1"></i> Update Security Settings
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('save-profile-btn').addEventListener('click', async () => {
+    const pwd = document.getElementById('new-password').value;
+    if (!pwd) {
+      alert('Please enter a new password if you wish to change it.');
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/users/{{ session.get("user_id") }}', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pwd })
+      });
+      if (res.ok) {
+        AutoPulse.showToast('Password updated successfully', 'success');
+        document.getElementById('new-password').value = '';
+      } else {
+        alert('Failed to update password');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  });
+</script>
+{% endblock %}

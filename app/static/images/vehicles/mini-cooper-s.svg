@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bodyGradMini" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B2636" />
+      <stop offset="50%" stop-color="#111722" />
+      <stop offset="100%" stop-color="#07090E" />
+    </linearGradient>
+    <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#D0D5DD" />
+    </linearGradient>
+    <filter id="miniglow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="300" cy="205" rx="250" ry="14" fill="#000000" opacity="0.6"/>
+
+  <!-- Iconic Compact Hatchback Silhouette -->
+  <path d="M 90,180 
+           L 80,165 C 80,140 92,130 120,126 
+           L 180,120 C 205,95 240,82 320,82 
+           L 440,82 C 465,95 480,120 500,128 
+           L 535,138 C 545,148 545,160 540,175 
+           L 530,185 L 475,185 
+           C 475,155 425,155 425,185 
+           L 205,185 
+           C 205,155 155,155 155,185 Z" 
+        fill="url(#bodyGradMini)" stroke="#20C997" stroke-width="1.8"/>
+
+  <!-- Contrast Floating White Roof -->
+  <path d="M 215,82 L 440,82 C 448,82 452,86 450,90 L 442,90 L 210,90 Z" fill="url(#roofGrad)"/>
+
+  <!-- Compact Greenhouse Windows -->
+  <path d="M 215,92 L 250,92 L 250,122 L 205,122 Z" fill="#070A10" stroke="#252D3D"/>
+  <path d="M 255,92 L 360,92 L 360,122 L 255,122 Z" fill="#070A10" stroke="#252D3D"/>
+  <path d="M 365,92 L 435,92 L 455,122 L 365,122 Z" fill="#070A10" stroke="#252D3D"/>
+
+  <!-- Iconic Circular Headlight -->
+  <circle cx="525" cy="146" r="10" fill="#20C997" filter="url(#miniglow)"/>
+  <circle cx="525" cy="146" r="6" fill="#FFFFFF"/>
+
+  <!-- Union Jack Tail Light -->
+  <rect x="82" y="148" width="12" height="20" rx="3" fill="#F05252" filter="url(#miniglow)"/>
+
+  <!-- Front Wheel (John Cooper Works Style) -->
+  <circle cx="450" cy="185" r="33" fill="#080A0E" stroke="#20C997" stroke-width="2"/>
+  <circle cx="450" cy="185" r="23" fill="#111620" stroke="#374359" stroke-width="1.5"/>
+  <circle cx="450" cy="185" r="8" fill="#20C997"/>
+
+  <!-- Rear Wheel -->
+  <circle cx="180" cy="185" r="33" fill="#080A0E" stroke="#20C997" stroke-width="2"/>
+  <circle cx="180" cy="185" r="23" fill="#111620" stroke="#374359" stroke-width="1.5"/>
+  <circle cx="180" cy="185" r="8" fill="#20C997"/>
+
+  <text x="300" y="52" fill="#F5F7FA" font-family="'Inter', sans-serif" font-weight="800" font-size="22" text-anchor="middle" letter-spacing="3">MINI COOPER S</text>
+  <text x="300" y="72" fill="#20C997" font-family="'Inter', sans-serif" font-weight="600" font-size="12" text-anchor="middle" letter-spacing="1">2.0L TWINPOWER TURBO • 201 HP • 7-SPEED DCT</text>
+</svg>

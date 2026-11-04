@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Live Telemetry – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Live Telemetry & Cockpit Gauges</h3>
+    <div class="text-secondary small">Real-time WebSocket telemetry stream via Flask-SocketIO • Room: <strong class="text-primary font-monospace">vehicle_{{ selected_vehicle.id }}</strong></div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div id="telemetry-connection-status" class="status-pill connected">
+      <span class="status-dot"></span> Live Stream Active
+    </div>
+    <span class="mode-badge simulated">PHYSICS SIMULATION MODE</span>
+  </div>
+</div>
+
+{% if selected_vehicle %}
+<!-- 3 RADIAL CANVAS GAUGES -->
+<div class="row g-4 mb-4">
+  <!-- Speedometer -->
+  <div class="col-lg-4 col-md-6">
+    <div class="auto-card text-center">
+      <div class="card-m-stripe"></div>
+      <div class="text-secondary small text-uppercase fw-bold mb-2">Vehicle Speedometer</div>
+      <div class="gauge-box">
+        <canvas id="speed-gauge-canvas" width="220" height="160" class="gauge-canvas"></canvas>
+        <div class="gauge-value-overlay">
+          <div class="gauge-numeric text-primary" id="telemetry-speed">0</div>
+          <div class="gauge-label">KM / H</div>
+        </div>
+      </div>
+      <div class="text-muted small mt-2">Scale: 0 – 260 km/h</div>
+    </div>
+  </div>
+
+  <!-- Tachometer / RPM -->
+  <div class="col-lg-4 col-md-6">
+    <div class="auto-card text-center">
+      <div class="text-secondary small text-uppercase fw-bold mb-2">Engine Tachometer</div>
+      <div class="gauge-box">
+        <canvas id="rpm-gauge-canvas" width="220" height="160" class="gauge-canvas"></canvas>
+        <div class="gauge-value-overlay">
+          <div class="gauge-numeric text-info" id="telemetry-rpm">750</div>
+          <div class="gauge-label">RPM</div>
+        </div>
+      </div>
+      <div class="text-muted small mt-2">Redline: 6,800+ RPM</div>
+    </div>
+  </div>
+
+  <!-- Thermal Gauge -->
+  <div class="col-lg-4 col-md-12">
+    <div class="auto-card text-center">
+      <div class="text-secondary small text-uppercase fw-bold mb-2">Engine Core Temperature</div>
+      <div class="gauge-box">
+        <canvas id="temp-gauge-canvas" width="220" height="160" class="gauge-canvas"></canvas>
+        <div class="gauge-value-overlay">
+          <div class="gauge-numeric text-success" id="telemetry-engine-temp">90.0</div>
+          <div class="gauge-label">°C</div>
+        </div>
+      </div>
+      <div class="text-muted small mt-2">Warning: 105°C+ • Critical: 110°C+</div>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE ROLLING TIME-SERIES CHART -->
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-activity text-primary"></i> Live Telemetry Rolling Waveform</h5>
+    <div class="d-flex align-items-center gap-3">
+      <span class="small text-muted"><span class="badge bg-primary me-1">■</span> Engine Temp (°C)</span>
+      <span class="small text-muted"><span class="badge bg-success me-1">■</span> RPM (x100)</span>
+      <span class="badge bg-dark border border-secondary text-secondary">Packet Frequency: 1.5s</span>
+    </div>
+  </div>
+  <div style="height: 320px;">
+    <canvas id="live-cockpit-chart"></canvas>
+  </div>
+</div>
+
+<!-- DETAILED SENSOR METRICS STRIP -->
+<div class="row g-3">
+  <div class="col-md-3 col-sm-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase">Fuel Reserve Level</div>
+      <div class="d-flex align-items-baseline mt-1">
+        <span class="fs-3 fw-bold text-white" id="telemetry-fuel-level">75.0</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="progress mt-2" style="height: 5px; background: #252D3D;">
+        <div id="telemetry-fuel-bar" class="progress-bar bg-primary" style="width: 75%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase">Fuel Flow Consumption</div>
+      <div class="d-flex align-items-baseline mt-1">
+        <span class="fs-3 fw-bold text-white" id="telemetry-consumption">8.5</span>
+        <span class="metric-unit">L/100km</span>
+      </div>
+      <div class="text-muted small mt-2">Dynamic throttle load model</div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase">Alternator / 12V Battery</div>
+      <div class="d-flex align-items-baseline mt-1">
+        <span class="fs-3 fw-bold text-white" id="telemetry-battery-voltage">14.4</span>
+        <span class="metric-unit">V</span>
+      </div>
+      <div class="text-muted small mt-2">Charging State: Active</div>
+    </div>
+  </div>
+
+  <div class="col-md-3 col-sm-6">
+    <div class="auto-card">
+      <div class="text-secondary small text-uppercase">Calculated Load</div>
+      <div class="d-flex align-items-baseline mt-1">
+        <span class="fs-3 fw-bold text-white" id="telemetry-engine-load">24.5</span>
+        <span class="metric-unit">%</span>
+      </div>
+      <div class="text-muted small mt-2">Intake manifold & throttle</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AutomotiveCharts.initLiveChart('live-cockpit-chart');
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Battery Health – AutoPulse Vehicle Health Monitoring{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h3 class="fw-bold text-white mb-1">Battery Health & Electrical Diagnostics</h3>
+    <div class="text-secondary small">12V auxiliary starter circuits, alternator charging curves, and High-Voltage (HV) hybrid pack telemetry</div>
+  </div>
+  <span class="mode-badge simulated">ELECTRICAL TELEMETRY</span>
+</div>
+
+{% if selected_vehicle %}
+<!-- 12V AUXILIARY BATTERY SYSTEM -->
+<div class="auto-card mb-4">
+  <div class="card-m-stripe"></div>
+  <div class="auto-card-header">
+    <h5 class="auto-card-title"><i class="bi bi-battery-charging text-primary"></i> 12V Auxiliary & Starter Circuit</h5>
+    <span class="badge bg-success bg-opacity-25 text-success">Circuit Nominal</span>
+  </div>
+
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-3 col-md-6 text-center border-end border-secondary">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Terminal Voltage</div>
+      <div class="fs-1 fw-bold text-primary" id="telemetry-battery-voltage">12.60</div>
+      <div class="text-muted small">Volts DC</div>
+      <div class="mt-2 small text-success"><i class="bi bi-check-circle"></i> Alternator Active</div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 text-center border-end border-secondary">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">State of Health (SoH)</div>
+      <div class="fs-1 fw-bold text-success">96%</div>
+      <div class="text-muted small">Remaining Cell Capacity</div>
+      <div class="mt-2 small text-secondary">Internal Resistance: 3.2 mΩ</div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 text-center border-end border-secondary">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Pack Temperature</div>
+      <div class="fs-1 fw-bold text-info">24.5°C</div>
+      <div class="text-muted small">Auxiliary Sensor</div>
+      <div class="mt-2 small text-secondary">Optimal Thermal Window</div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 text-center">
+      <div class="text-secondary small text-uppercase fw-bold mb-1">Battery Chemistry</div>
+      <div class="fs-3 fw-bold text-white">AGM / LiFePO4</div>
+      <div class="text-muted small">12V Deep Cycle</div>
+      <div class="mt-2 small text-primary">CBS Monitored</div>
+    </div>
+  </div>
+</div>
+
+<!-- HIGH-VOLTAGE HYBRID TRACTION BATTERY (SPECIALIZED FOR BMW M5 PHEV) -->
+{% if selected_vehicle.powertrain_type == 'hybrid' %}
+<div class="auto-card mb-4">
+  <div class="auto-card-header">
+    <div class="d-flex align-items-center gap-2">
+      <h5 class="auto-card-title"><i class="bi bi-lightning-charge-fill text-warning"></i> High-Voltage Traction Battery (eDrive PHEV)</h5>
+      <span class="badge bg-primary">BMW M5 Specific</span>
+    </div>
+    <span class="badge bg-info bg-opacity-25 text-info" id="telemetry-hv-status">Standby</span>
+  </div>
+
+  <div class="row g-4 mb-3">
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary text-center">
+        <div class="text-secondary small text-uppercase">High-Voltage State of Charge</div>
+        <div class="fs-1 fw-bold text-warning" id="telemetry-hv-soc">85.0%</div>
+        <div class="progress mt-2" style="height: 8px; background: #252D3D;">
+          <div id="telemetry-hv-bar" class="progress-bar bg-warning" style="width: 85%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary text-center">
+        <div class="text-secondary small text-uppercase">Traction Bus Voltage</div>
+        <div class="fs-1 fw-bold text-info" id="telemetry-hv-voltage">365.2 V</div>
+        <div class="text-muted small mt-1">Nominal Pack Rating: 350V</div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="p-3 rounded bg-dark border border-secondary text-center">
+        <div class="text-secondary small text-uppercase">Usable Capacity / Range</div>
+        <div class="fs-1 fw-bold text-success">18.6 kWh</div>
+        <div class="text-muted small mt-1">Estimated Pure EV Range: ~67 km</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="auto-card mb-4">
+  <div class="p-4 text-center">
+    <i class="bi bi-info-circle text-secondary fs-3 d-block mb-2"></i>
+    <h6 class="text-white fw-bold mb-1">Standard 12V Electrical Architecture</h6>
+    <p class="text-secondary small mb-0">
+      {{ selected_vehicle.make }} {{ selected_vehicle.model }} features an internal combustion powertrain without a high-voltage traction battery pack. 
+      Select the <a href="?vehicle_id=4" class="text-primary fw-bold">BMW M5 Sedan (PHEV)</a> in your garage to inspect High-Voltage 350V hybrid battery telemetry.
+    </p>
+  </div>
+</div>
+{% endif %}
+
+<!-- ELECTRICAL SYSTEM GUIDANCE -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-shield-check text-success"></i> Battery Health Assessment</h5>
+      </div>
+      <p class="text-secondary small">
+        The battery management system performs automated State-of-Health (SoH) diagnostics during every cold crank and continuous float charging cycle.
+      </p>
+      <ul class="text-secondary small ps-3 mb-0">
+        <li>Cranking Voltage Sag: Above 10.2V (Nominal)</li>
+        <li>Parasitic Resting Draw: &lt; 35 mA (Within OEM limit)</li>
+        <li>Alternator Rectifier Ripple: &lt; 0.25V AC</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-tools text-warning"></i> Scheduled Electrical Service</h5>
+      </div>
+      <p class="text-secondary small">
+        Recommended preventive maintenance according to BMW Condition Based Service (CBS):
+      </p>
+      <div class="d-flex justify-content-between align-items-center p-2 rounded bg-dark border border-secondary mb-2">
+        <span class="text-white small">12V AGM Battery Replacement Cycle:</span>
+        <span class="badge bg-secondary">Every 4 Years / 60,000 km</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center p-2 rounded bg-dark border border-secondary">
+        <span class="text-white small">Terminal Cleaning & Torque Inspection:</span>
+        <span class="badge bg-success">Next Service: 10,000 km</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
