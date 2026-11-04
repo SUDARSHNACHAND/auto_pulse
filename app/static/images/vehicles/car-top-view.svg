@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 180" width="100%" height="100%">
+  <defs>
+    <!-- Paint & Body Gradients -->
+    <linearGradient id="carBodyTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1B2332" />
+      <stop offset="35%" stop-color="#243044" />
+      <stop offset="70%" stop-color="#2C3B54" />
+      <stop offset="100%" stop-color="#212C3D" />
+    </linearGradient>
+    <linearGradient id="glassTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#080B10" />
+      <stop offset="50%" stop-color="#0E141D" />
+      <stop offset="100%" stop-color="#06080C" />
+    </linearGradient>
+    <linearGradient id="carbonRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111620" />
+      <stop offset="50%" stop-color="#1A212E" />
+      <stop offset="100%" stop-color="#111620" />
+    </linearGradient>
+    <linearGradient id="headlightBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1687FF" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#00D2FF" stop-opacity="0" />
+    </linearGradient>
+    <!-- Warning Glow Filter -->
+    <filter id="warnGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Ambient Under-Car Shadow -->
+  <rect x="52" y="24" width="276" height="132" rx="36" fill="#000000" opacity="0.6" filter="blur(6px)" />
+
+  <!-- 4 WHEELS / TIRES (Horizontal Top View: Left is Rear, Right is Front) -->
+  <!-- Left Rear Tire (Top-Left) -->
+  <g id="wheel-lr-graphic">
+    <rect x="75" y="10" width="46" height="20" rx="5" fill="#07090D" stroke="#252D3D" stroke-width="1.5" />
+    <!-- Tread lines -->
+    <line x1="86" y1="10" x2="86" y2="30" stroke="#171C25" stroke-width="2" />
+    <line x1="98" y1="10" x2="98" y2="30" stroke="#171C25" stroke-width="2" />
+    <line x1="110" y1="10" x2="110" y2="30" stroke="#171C25" stroke-width="2" />
+  </g>
+
+  <!-- Left Front Tire (Top-Right) -->
+  <g id="wheel-lf-graphic">
+    <rect x="260" y="10" width="46" height="20" rx="5" fill="#07090D" stroke="#252D3D" stroke-width="1.5" />
+    <line x1="271" y1="10" x2="271" y2="30" stroke="#171C25" stroke-width="2" />
+    <line x1="283" y1="10" x2="283" y2="30" stroke="#171C25" stroke-width="2" />
+    <line x1="295" y1="10" x2="295" y2="30" stroke="#171C25" stroke-width="2" />
+  </g>
+
+  <!-- Right Rear Tire (Bottom-Left) -->
+  <g id="wheel-rr-graphic">
+    <rect x="75" y="150" width="46" height="20" rx="5" fill="#07090D" stroke="#252D3D" stroke-width="1.5" />
+    <line x1="86" y1="150" x2="86" y2="170" stroke="#171C25" stroke-width="2" />
+    <line x1="98" y1="150" x2="98" y2="170" stroke="#171C25" stroke-width="2" />
+    <line x1="110" y1="150" x2="110" y2="170" stroke="#171C25" stroke-width="2" />
+  </g>
+
+  <!-- Right Front Tire (Bottom-Right) -->
+  <g id="wheel-rf-graphic">
+    <rect x="260" y="150" width="46" height="20" rx="5" fill="#07090D" stroke="#252D3D" stroke-width="1.5" />
+    <line x1="271" y1="150" x2="271" y2="170" stroke="#171C25" stroke-width="2" />
+    <line x1="283" y1="150" x2="283" y2="170" stroke="#171C25" stroke-width="2" />
+    <line x1="295" y1="150" x2="295" y2="170" stroke="#171C25" stroke-width="2" />
+  </g>
+
+  <!-- MAIN CAR BODY CHASSIS (Sleek aerodynamic top view) -->
+  <path d="M 64,48 
+           C 54,64 54,116 64,132 
+           C 74,138 98,140 135,140 
+           L 245,140 
+           C 285,140 316,134 326,118 
+           C 334,104 334,76 326,62 
+           C 316,46 285,40 245,40 
+           L 135,40 
+           C 98,40 74,42 64,48 Z" 
+        fill="url(#carBodyTop)" stroke="#37455E" stroke-width="1.8" />
+
+  <!-- Side Mirrors -->
+  <path d="M 248,39 L 244,28 C 242,26 250,24 254,28 L 256,39 Z" fill="#1B2332" stroke="#37455E" />
+  <path d="M 248,141 L 244,152 C 242,154 250,156 254,152 L 256,141 Z" fill="#1B2332" stroke="#37455E" />
+
+  <!-- FRONT WINDSHIELD (Facing right) -->
+  <path d="M 228,47 L 254,54 C 258,74 258,106 254,126 L 228,133 C 234,106 234,74 228,47 Z" 
+        fill="url(#glassTop)" stroke="#1687FF" stroke-width="1" opacity="0.9" />
+
+  <!-- REAR WINDSHIELD (Facing left) -->
+  <path d="M 124,53 L 105,58 C 102,74 102,106 105,122 L 124,127 C 120,106 120,74 124,53 Z" 
+        fill="url(#glassTop)" stroke="#252D3D" stroke-width="1" opacity="0.9" />
+
+  <!-- ROOF PANEL (Between front and rear windshield) -->
+  <rect x="127" y="52" width="98" height="76" rx="4" fill="url(#carbonRoof)" stroke="#252D3D" stroke-width="1" />
+  <!-- M Dual Roof Ridge Accent -->
+  <line x1="128" y1="72" x2="224" y2="72" stroke="#252D3D" stroke-width="1.2" />
+  <line x1="128" y1="108" x2="224" y2="108" stroke="#252D3D" stroke-width="1.2" />
+
+  <!-- FRONT HOOD LINES & POWER DOME -->
+  <path d="M 260,65 L 316,74 C 322,84 322,96 316,106 L 260,115" stroke="#37455E" stroke-width="1.2" fill="none" opacity="0.6" />
+  <circle cx="318" cy="90" r="3.5" fill="#1687FF" stroke="#FFFFFF" stroke-width="0.8" /> <!-- BMW Roundel -->
+
+  <!-- FRONT HEADLIGHT LED LIGHT BARS -->
+  <path d="M 320,60 L 328,68" stroke="#00D2FF" stroke-width="3" stroke-linecap="round" />
+  <path d="M 320,120 L 328,112" stroke="#00D2FF" stroke-width="3" stroke-linecap="round" />
+
+  <!-- REAR TAIL LIGHT BAR (Red L-shape) -->
+  <path d="M 60,62 L 56,74 L 56,106 L 60,118" stroke="#F05252" stroke-width="3.5" stroke-linecap="round" fill="none" />
+</svg>

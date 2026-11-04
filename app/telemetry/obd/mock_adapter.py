@@ -110,7 +110,7 @@ class MockAdapter(BaseOBDAdapter):
         psi_fl = base_psi + temp_delta + random.uniform(-0.15, 0.15)
         psi_fr = base_psi + temp_delta + random.uniform(-0.15, 0.15)
         psi_rl = base_psi + temp_delta + random.uniform(-0.15, 0.15)
-        psi_rr = base_psi + temp_delta + random.uniform(-0.15, 0.15)
+        psi_rr = 22.0 if getattr(self, 'low_tire_rr', False) else (base_psi + temp_delta + random.uniform(-0.15, 0.15))
 
         # High-voltage metrics for hybrid
         hv_data = {}
@@ -157,4 +157,6 @@ class MockAdapter(BaseOBDAdapter):
 
     def clear_dtc(self) -> bool:
         self.active_dtcs = []
+        self.low_tire_rr = False
         return True
+

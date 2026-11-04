@@ -146,52 +146,125 @@
   letter-spacing: 1px;
 }
 
-/* Tire Pressure Diagram */
-.tire-diagram-container {
+/* Professional Top-View Tire Pressure (TPMS) System */
+.tpms-card-container {
   position: relative;
-  width: 220px;
-  height: 280px;
+  width: 100%;
+  max-width: 440px;
   margin: 0 auto;
+  padding: 0.5rem 0.25rem;
+}
+
+.tpms-chassis-stage {
+  position: relative;
+  width: 100%;
+  height: 200px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.tire-chassis-graphic {
-  width: 90px;
-  height: 200px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 2px dashed rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  position: relative;
+.tpms-car-graphic {
+  width: 290px;
+  max-width: 80%;
+  height: auto;
+  z-index: 2;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
 }
 
-.tire-node {
+/* 4 Wheel Reading Stations */
+.tpms-station {
   position: absolute;
-  width: 70px;
-  background: #10141C;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.4rem 0.5rem;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  z-index: 5;
+  transition: all 0.3s ease;
 }
 
-.tire-node.fl { top: 10px; left: -85px; }
-.tire-node.fr { top: 10px; right: -85px; }
-.tire-node.rl { bottom: 10px; left: -85px; }
-.tire-node.rr { bottom: 10px; right: -85px; }
+.tpms-station .station-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: capitalize;
+  margin-bottom: 2px;
+}
 
-.tire-psi-val {
-  font-size: 1.15rem;
+.tpms-station .station-value {
+  font-size: 1.18rem;
   font-weight: 800;
-  color: var(--accent-primary);
+  color: var(--text-primary);
+  transition: color 0.3s ease;
 }
 
-.tire-label {
-  font-size: 0.65rem;
+.tpms-station .station-unit {
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
+  margin-left: 3px;
+  text-transform: lowercase;
+}
+
+/* Coordinates aligned with Image 2 (Horizontal top-view: Rear Left, Front Left, Rear Right, Front Right) */
+.tpms-station.lr {
+  top: 10px;
+  left: 0;
+  text-align: left;
+}
+
+.tpms-station.lf {
+  top: 10px;
+  right: 0;
+  text-align: right;
+}
+
+.tpms-station.rr {
+  bottom: 10px;
+  left: 0;
+  text-align: left;
+}
+
+.tpms-station.rf {
+  bottom: 10px;
+  right: 0;
+  text-align: right;
+}
+
+/* Warning Halo Behind Wheel */
+.tpms-wheel-halo {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tpms-wheel-halo.active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  background: radial-gradient(circle, rgba(240, 82, 82, 0.6) 0%, rgba(240, 82, 82, 0.22) 55%, rgba(240, 82, 82, 0) 100%);
+  animation: halo-pulse 2s infinite ease-in-out;
+}
+
+@keyframes halo-pulse {
+  0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.75; }
+  50% { transform: translate(-50%, -50%) scale(1.3); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.75; }
+}
+
+/* Halo coordinates matching 4 wheel positions on car SVG */
+.tpms-wheel-halo.halo-lr { top: 22%; left: 33%; }
+.tpms-wheel-halo.halo-lf { top: 22%; left: 67%; }
+.tpms-wheel-halo.halo-rr { top: 78%; left: 33%; }
+.tpms-wheel-halo.halo-rf { top: 78%; left: 67%; }
+
+.tpms-header-alert {
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 /* Activity Timeline */

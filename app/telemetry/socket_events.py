@@ -68,8 +68,13 @@ def register_socket_events(socketio):
                 adapter.inject_fault('P0562', 'System Voltage Low', 'Electrical', 'warning')
             elif event_type == 'misfire':
                 adapter.inject_fault('P0300', 'Random/Multiple Cylinder Misfire Detected', 'Powertrain', 'critical')
+            elif event_type == 'low_tire':
+                adapter.low_tire_rr = True
+                adapter.inject_fault('C0077', 'Low Tire Pressure Detected - Right Rear (22 PSI)', 'Chassis', 'warning')
             elif event_type == 'clear_faults':
                 adapter.clear_dtc()
+                adapter.low_tire_rr = False
                 adapter.current_temp = adapter.profile.get('nominal_temp', 90.0)
             
             emit('event_injected', {'status': 'success', 'event': event_type}, to=f"vehicle_{vehicle_id}")
+

@@ -180,7 +180,7 @@
 <!-- CHARTS AND DETAILED SENSORS ROW -->
 <div class="row g-4 mb-4">
   <!-- Interactive Live Telemetry Chart -->
-  <div class="col-lg-8">
+  <div class="col-lg-7">
     <div class="auto-card h-100">
       <div class="auto-card-header">
         <h5 class="auto-card-title"><i class="bi bi-graph-up text-primary"></i> Real-Time Telemetry Stream (Temp & RPM)</h5>
@@ -192,37 +192,53 @@
     </div>
   </div>
 
-  <!-- Tire Pressure Monitoring (TPMS) -->
-  <div class="col-lg-4">
-    <div class="auto-card h-100 text-center">
-      <div class="auto-card-header text-start">
-        <h5 class="auto-card-title"><i class="bi bi-disc text-primary"></i> Tire Pressure (TPMS)</h5>
-        <span class="badge bg-success bg-opacity-25 text-success">Target: 32 PSI</span>
-      </div>
-      <div class="tire-diagram-container">
-        <div class="tire-chassis-graphic"></div>
-        <div class="tire-node fl">
-          <div class="tire-label">Front Left</div>
-          <div class="tire-psi-val" id="telemetry-tire-fl">32.1</div>
-          <div class="tire-label">PSI</div>
-        </div>
-        <div class="tire-node fr">
-          <div class="tire-label">Front Right</div>
-          <div class="tire-psi-val" id="telemetry-tire-fr">32.0</div>
-          <div class="tire-label">PSI</div>
-        </div>
-        <div class="tire-node rl">
-          <div class="tire-label">Rear Left</div>
-          <div class="tire-psi-val" id="telemetry-tire-rl">32.2</div>
-          <div class="tire-label">PSI</div>
-        </div>
-        <div class="tire-node rr">
-          <div class="tire-label">Rear Right</div>
-          <div class="tire-psi-val" id="telemetry-tire-rr">32.1</div>
-          <div class="tire-label">PSI</div>
+  <!-- Professional Top-View Tire Pressure Monitoring (TPMS) -->
+  <div class="col-lg-5">
+    <div class="auto-card h-100">
+      <div class="auto-card-header">
+        <h5 class="auto-card-title"><i class="bi bi-disc text-primary"></i> Tire Pressure</h5>
+        <div id="tpms-header-alert" class="tpms-header-alert text-success">
+          <i class="bi bi-check-circle-fill"></i> All tires nominal
         </div>
       </div>
-      <div class="small text-muted mt-2">All 4 pressure transducers nominal</div>
+
+      <div class="tpms-card-container">
+        <div class="tpms-chassis-stage">
+          <!-- Warning Halos behind wheels -->
+          <div id="halo-lr" class="tpms-wheel-halo halo-lr"></div>
+          <div id="halo-lf" class="tpms-wheel-halo halo-lf"></div>
+          <div id="halo-rr" class="tpms-wheel-halo halo-rr"></div>
+          <div id="halo-rf" class="tpms-wheel-halo halo-rf"></div>
+
+          <!-- Top-Down Vehicle Model Graphic -->
+          <img src="/static/images/vehicles/car-top-view.svg" alt="Top View Vehicle Model" class="tpms-car-graphic">
+
+          <!-- 4 Wheel Reading Stations -->
+          <div class="tpms-station lr">
+            <div class="station-title">Left Rear</div>
+            <div class="station-value"><span id="telemetry-tire-rl">32.2</span><span class="station-unit">psi</span></div>
+          </div>
+
+          <div class="tpms-station lf">
+            <div class="station-title">Left Front</div>
+            <div class="station-value"><span id="telemetry-tire-fl">32.1</span><span class="station-unit">psi</span></div>
+          </div>
+
+          <div class="tpms-station rr">
+            <div class="station-title">Right Rear</div>
+            <div class="station-value"><span id="telemetry-tire-rr">32.1</span><span class="station-unit">psi</span></div>
+          </div>
+
+          <div class="tpms-station rf">
+            <div class="station-title">Right Front</div>
+            <div class="station-value"><span id="telemetry-tire-fr">32.0</span><span class="station-unit">psi</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-muted small mt-2">
+        Direct TPMS Sensors • Cold Target: 32.0 psi
+      </div>
     </div>
   </div>
 </div>

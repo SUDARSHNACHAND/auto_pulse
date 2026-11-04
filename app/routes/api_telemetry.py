@@ -67,8 +67,13 @@ def inject_telemetry_event(vehicle_id):
             adapter.inject_fault('P0562', 'System Voltage Low', 'Electrical', 'warning')
         elif event_type == 'misfire':
             adapter.inject_fault('P0300', 'Random/Multiple Cylinder Misfire Detected', 'Powertrain', 'critical')
+        elif event_type == 'low_tire':
+            adapter.low_tire_rr = True
+            adapter.inject_fault('C0077', 'Low Tire Pressure Detected - Right Rear (22 PSI)', 'Chassis', 'warning')
         elif event_type == 'clear':
             adapter.clear_dtc()
+            adapter.low_tire_rr = False
             adapter.current_temp = adapter.profile.get('nominal_temp', 90.0)
 
     return jsonify({'message': f'Simulation event {event_type} applied to vehicle {vehicle_id}'}), 200
+

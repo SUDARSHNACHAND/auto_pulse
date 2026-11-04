@@ -182,6 +182,9 @@
         <button class="btn btn-sm btn-outline-danger" onclick="TelemetryClient.injectSimulationEvent('misfire')">
           <i class="bi bi-fire me-1"></i> Inject Cylinder Misfire (P0300)
         </button>
+        <button class="btn btn-sm btn-outline-warning" onclick="TelemetryClient.injectSimulationEvent('low_tire')">
+          <i class="bi bi-disc me-1"></i> Inject Low Tire (Right Rear 22 PSI)
+        </button>
         <button class="btn btn-sm btn-outline-success" onclick="TelemetryClient.injectSimulationEvent('clear_faults')">
           <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Fault Injections
         </button>
@@ -219,3 +222,4 @@
   });
 </script>
 {% endblock %}
+
