@@ -24,7 +24,7 @@ VEHICLE_PROFILES = {
         'fuel_tank_capacity': 52.0,
         'has_hv_battery': False,
         'typical_tire_psi': 32.0,
-        'image_url': '/static/images/vehicles/bmw-m2.svg'
+        'image_url': '/static/images/vehicles/bmw-m2.jpg'
     },
     'BMW M4': {
         'make': 'BMW',
@@ -46,7 +46,7 @@ VEHICLE_PROFILES = {
         'fuel_tank_capacity': 59.0,
         'has_hv_battery': False,
         'typical_tire_psi': 32.5,
-        'image_url': '/static/images/vehicles/bmw-m4.svg'
+        'image_url': '/static/images/vehicles/bmw-m4.jpg'
     },
     'MINI Cooper S': {
         'make': 'MINI',
@@ -68,7 +68,7 @@ VEHICLE_PROFILES = {
         'fuel_tank_capacity': 44.0,
         'has_hv_battery': False,
         'typical_tire_psi': 33.0,
-        'image_url': '/static/images/vehicles/mini-cooper-s.svg'
+        'image_url': '/static/images/vehicles/mini-cooper-s.jpg'
     },
     'BMW M5': {
         'make': 'BMW',
@@ -92,7 +92,7 @@ VEHICLE_PROFILES = {
         'hv_nominal_voltage': 350.0,
         'hv_battery_capacity_kwh': 18.6,
         'typical_tire_psi': 34.0,
-        'image_url': '/static/images/vehicles/bmw-m5.svg'
+        'image_url': '/static/images/vehicles/bmw-m5.jpg'
     }
 }
 
@@ -126,3 +126,4 @@ def get_profile_for_vehicle(vehicle):
         'typical_tire_psi': 32.0,
         'image_url': vehicle.image_url or '/static/images/vehicles/generic.svg'
     }
+

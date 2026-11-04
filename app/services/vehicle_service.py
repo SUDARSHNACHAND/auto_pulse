@@ -27,7 +27,7 @@ class VehicleService:
                 'engine_displacement': 3.0,
                 'transmission': '8-Speed M Steptronic',
                 'powertrain_type': 'petrol',
-                'image_url': '/static/images/vehicles/bmw-m2.svg',
+                'image_url': '/static/images/vehicles/bmw-m2.jpg',
                 'mileage': 8420.0,
                 'health_percentage': 96,
                 'connection_status': 'connected',
@@ -51,7 +51,7 @@ class VehicleService:
                 'engine_displacement': 3.0,
                 'transmission': '8-Speed M Steptronic with Drivelogic',
                 'powertrain_type': 'petrol',
-                'image_url': '/static/images/vehicles/bmw-m4.svg',
+                'image_url': '/static/images/vehicles/bmw-m4.jpg',
                 'mileage': 14850.0,
                 'health_percentage': 92,
                 'connection_status': 'connected',
@@ -75,7 +75,7 @@ class VehicleService:
                 'engine_displacement': 2.0,
                 'transmission': '7-Speed Steptronic Dual-Clutch',
                 'powertrain_type': 'petrol',
-                'image_url': '/static/images/vehicles/mini-cooper-s.svg',
+                'image_url': '/static/images/vehicles/mini-cooper-s.jpg',
                 'mileage': 22300.0,
                 'health_percentage': 88,
                 'connection_status': 'connected',
@@ -99,7 +99,7 @@ class VehicleService:
                 'engine_displacement': 4.4,
                 'transmission': '8-Speed M Steptronic Hybrid',
                 'powertrain_type': 'hybrid',
-                'image_url': '/static/images/vehicles/bmw-m5.svg',
+                'image_url': '/static/images/vehicles/bmw-m5.jpg',
                 'mileage': 4150.0,
                 'health_percentage': 98,
                 'connection_status': 'connected',
@@ -234,3 +234,4 @@ class VehicleService:
             'critical_alerts': critical_alerts,
             'garage_health_percentage': avg_health
         }
+
