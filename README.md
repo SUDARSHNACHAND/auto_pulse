@@ -2,6 +2,10 @@
 
 ![AutoPulse Logo](app/static/images/logo.svg)
 
+[![CI/CD Pipeline](https://github.com/SUDARSHNACHAND/auto_pulse/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/SUDARSHNACHAND/auto_pulse/actions/workflows/ci-cd.yml)
+[![Docker Hub](https://img.shields.io/docker/pulls/sudarshnachand/autopulse-web?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/sudarshnachand/autopulse-web)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SUDARSHNACHAND/auto_pulse)
+
 **AutoPulse** is a full-stack automotive fleet and vehicle health monitoring web app built with Flask, Socket.IO, SQLite, Docker, GitHub Actions, and Kubernetes. It lets you manage multiple cars, stream live simulated telemetry (or connect an OBD-II adapter), inspect fault codes and tire pressure in real time, schedule maintenance, and view analytics.
 
 ---
@@ -43,7 +47,16 @@ flowchart LR
 
 ---
 
-## 3. Quick Start (No Cloud Needed)
+## 3. Instant Live Cloud Demo (Free, No Credit Card)
+
+Host AutoPulse on a permanent public `https://` URL straight from GitHub so anyone can click and view it live:
+
+- **Option 1 — One-Click Blueprint (`render.yaml`)**: Click the **Deploy to Render** badge above (or open [Deploy AutoPulse on Render](https://render.com/deploy?repo=https://github.com/SUDARSHNACHAND/auto_pulse)). Render reads [`render.yaml`](render.yaml), builds [`Dockerfile`](Dockerfile), configures `PORT` + `/health`, and gives you a live `https://autopulse-xxxx.onrender.com` URL.
+- **Option 2 — Existing Docker Hub Image (Instant)**: In Render &rarr; **New + &rarr; Web Service &rarr; Existing Image**, enter `docker.io/sudarshnachand/autopulse-web:latest`, choose **Free**, set **Health Check Path** to `/health`, and deploy immediately without rebuilding.
+
+---
+
+## 4. Local Quick Start (No Cloud Needed)
 
 ### Option A: Pull & Run the Published Docker Hub Image
 ```bash
@@ -92,7 +105,7 @@ Open **`http://localhost:5000`**.
 
 ---
 
-## 4. GitHub Actions CI/CD Configuration
+## 5. GitHub Actions CI/CD Configuration
 
 The workflow in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) runs on `push`, `pull_request`, or manual `workflow_dispatch`:
 
@@ -106,7 +119,7 @@ The workflow in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) run
 
 ---
 
-## 5. Project Structure
+## 6. Project Structure
 
 ```text
 auto_pulse/
@@ -122,8 +135,9 @@ auto_pulse/
 ├── scripts/                        # deploy_docker.ps1, deploy_minikube.ps1/.sh & seed_data.py
 ├── tests/                          # 23 Pytest test cases
 ├── .github/workflows/ci-cd.yml     # GitHub Actions CI/CD pipeline
-├── Dockerfile                      # Non-root multi-stage Gunicorn container
+├── Dockerfile                      # Non-root multi-stage Gunicorn container (dynamic $PORT)
 ├── docker-compose.yml              # Local container setup with persistent SQLite volume
+├── render.yaml                     # Free-tier Render one-click Blueprint specification
 ├── requirements.txt                # Python dependencies
 ├── run.py                          # Local Flask-SocketIO development runner
 └── wsgi.py                         # Production Gunicorn WSGI entrypoint
@@ -131,7 +145,7 @@ auto_pulse/
 
 ---
 
-## 6. Tech Stack & Testing
+## 7. Tech Stack & Testing
 
 - **Backend**: Python 3.11, Flask, Flask-SQLAlchemy, Flask-SocketIO (`simple-websocket`), Gunicorn (`gthread`), SQLite
 - **Frontend**: Bootstrap 5, Chart.js, Socket.IO Client, custom dark automotive CSS + inline SVG TPMS

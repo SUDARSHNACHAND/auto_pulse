@@ -1,0 +1,23 @@
+# Render Infrastructure Blueprint (Free Tier, No Credit Card Required)
+# Enables one-click "Deploy to Render" directly from GitHub README
+services:
+  - type: web
+    name: autopulse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////app/data/autopulse.db
+      - key: TELEMETRY_INTERVAL
+        value: "1.5"
+      - key: ALERT_COOLDOWN_SECONDS
+        value: "30"
+      - key: OBD_MODE
+        value: SIMULATION

@@ -52,12 +52,12 @@ ENV PYTHONUNBUFFERED=1 \
 # Expose HTTP service port
 EXPOSE 5000
 
-# Container healthcheck probe against /health API endpoint
+# Container healthcheck probe against /health API endpoint (supports dynamic cloud $PORT)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -f http://localhost:5000/health || exit 1
+    CMD sh -c 'curl -fsS "http://localhost:${PORT:-5000}/health" || exit 1'
 
 # Switch to non-root user
 USER autopulse
 
-# Run with Gunicorn gthread worker + simple-websocket for Flask-SocketIO threading mode
-CMD ["gunicorn", "--worker-class", "gthread", "-w", "1", "--threads", "50", "--access-logfile", "-", "--error-logfile", "-", "--bind", "0.0.0.0:5000", "wsgi:app"]
+# Run with Gunicorn gthread worker + simple-websocket (respects dynamic $PORT for Render/cloud hosts)
+CMD ["sh", "-c", "exec gunicorn --worker-class gthread -w 1 --threads 50 --access-logfile - --error-logfile - --bind 0.0.0.0:${PORT:-5000} wsgi:app"]
