@@ -20,6 +20,4 @@ instance
 tests
 k8s
 docs
-_site
-.devcontainer
 
