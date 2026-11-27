@@ -5,6 +5,7 @@ on:
     branches: [ "main", "master" ]
   pull_request:
     branches: [ "main", "master" ]
+  workflow_dispatch:
 
 env:
   IMAGE_NAME: autopulse-web
@@ -32,55 +33,107 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Execute Full Pytest Suite (23 Tests)
+      - name: Execute Full Pytest Suite
         run: |
-          pytest -v --tb=short
+          python -m pytest -v --tb=short
 
   # ==============================================================================
-  # 2. DOCKER BUILD & PUBLISH TO DOCKER HUB (FREE)
+  # 2. DOCKER BUILD, SMOKE TEST & PUBLISH TO DOCKER HUB
   # ==============================================================================
   build-and-push:
-    name: Build & Publish Docker Image
+    name: Build, Test & Push Docker Image
     needs: test
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
 
     steps:
       - name: Check out Repository
         uses: actions/checkout@v4
 
+      - name: Validate Docker Hub Credentials
+        id: creds
+        shell: bash
+        env:
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_PASS: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$DOCKER_USER" ] && [ -n "$DOCKER_PASS" ]; then
+            echo "can_push=true" >> "$GITHUB_OUTPUT"
+          else
+            if [ "${{ github.event_name }}" != "pull_request" ]; then
+              echo "::warning::DOCKERHUB_USERNAME or DOCKERHUB_TOKEN secret is not set. Building and smoke-testing image without pushing."
+            fi
+            echo "can_push=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Build and Load Image for Container Smoke Test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:ci-test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run Container Health Smoke Test
+        shell: bash
+        run: |
+          docker run -d --name autopulse-smoke -p 5000:5000 \
+            -e FLASK_ENV=production \
+            -e SECRET_KEY=ci-smoke-test-secret \
+            "${{ env.IMAGE_NAME }}:ci-test"
+
+          READY=false
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:5000/health; then
+              READY=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$READY" != "true" ]; then
+            echo "::error::Container failed /health smoke test"
+            docker logs autopulse-smoke
+            docker rm -f autopulse-smoke
+            exit 1
+          fi
+
+          docker rm -f autopulse-smoke
+
       - name: Log in to Docker Hub
-        if: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+        if: steps.creds.outputs.can_push == 'true'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract Docker Metadata (Tags & Labels)
+        if: steps.creds.outputs.can_push == 'true'
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME || 'autopulse' }}/${{ env.IMAGE_NAME }}
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,format=short,prefix=sha-
             type=raw,value=latest
 
-      - name: Build & Push Docker Image
-        uses: docker/build-push-action@v5
+      - name: Push Verified Image to Docker Hub
+        if: steps.creds.outputs.can_push == 'true'
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
-          push: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
 
   # ==============================================================================
-  # 3. KUBERNETES MANIFEST VALIDATION (OFFLINE / MINIKUBE READINESS)
+  # 3. KUBERNETES MANIFEST VALIDATION (MINIKUBE / LOCAL VM READINESS)
   # ==============================================================================
   k8s-validate:
     name: Validate Kubernetes Manifests
@@ -92,7 +145,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Manifests with Kubeconform
-        uses: yannh/kubeconform-action@v0.1.0
-        with:
-          k8s-version: 'v1.28.0'
-          files: 'k8s/*.yaml'
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/data:ro" \
+            ghcr.io/yannh/kubeconform:v0.6.7-alpine \
+            -summary \
+            -verbose \
+            -strict \
+            -kubernetes-version 1.28.0 \
+            /data/k8s/

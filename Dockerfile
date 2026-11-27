@@ -33,8 +33,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Create non-root application user for production container security
-RUN groupadd -r autopulse && useradd -r -g autopulse -d /app -s /sbin/nologin autopulse
+# Create non-root application user matching Kubernetes securityContext (UID/GID 999)
+RUN groupadd -r -g 999 autopulse && useradd -r -u 999 -g autopulse -d /app -s /sbin/nologin autopulse
 
 # Create persistent storage directory for SQLite database
 RUN mkdir -p /app/data && chown -R autopulse:autopulse /app/data

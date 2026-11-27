@@ -155,21 +155,21 @@ flowchart LR
     D -->|Local Docker| H[Docker Compose / Runner]
 ```
 
-AutoPulse includes a production-grade **GitHub Actions CI/CD Pipeline** defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml):
+AutoPulse includes a production-grade **GitHub Actions CI/CD Pipeline** defined in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) (triggered on push, pull request, or manual `workflow_dispatch`):
 
 1. **Automated Test Stage (`test`)**:
    - Spawns an isolated `ubuntu-latest` runner with Python 3.11.
    - Installs dependencies from `requirements.txt`.
-   - Executes all 23 unit and integration tests via `pytest -v --tb=short`.
+   - Executes all 23 unit and integration tests via `python -m pytest -v --tb=short`.
    - *If any test fails, the pipeline aborts immediately.*
-2. **Build & Publish Stage (`build-and-push`)**:
-   - Executes on pushes to `main` or `master`.
-   - Builds the production multi-stage Docker container using Buildx and GitHub Actions layer caching.
-   - If Docker Hub secrets are configured, logs in and pushes:
+2. **Build, Smoke Test & Publish Stage (`build-and-push`)**:
+   - Builds the production multi-stage Docker container using Buildx and GitHub Actions layer caching (`load: true`).
+   - Boots the built container and verifies `http://localhost:5000/health` returns HTTP 200 before publishing.
+   - On pushes to `main`/`master` (or manual dispatch) with Docker Hub secrets configured, pushes:
      - `username/autopulse-web:sha-<commit>`
      - `username/autopulse-web:latest`
 3. **Kubernetes Validation Stage (`k8s-validate`)**:
-   - Validates all Kubernetes YAML specifications in `k8s/` using `kubeconform` against standard Kubernetes v1.28 OpenAPI schemas.
+   - Validates all Kubernetes YAML specifications in `k8s/` using `ghcr.io/yannh/kubeconform:v0.6.7-alpine` in `-strict` mode against Kubernetes 1.28.0 schemas.
 
 ### Configuring Docker Hub Secrets in GitHub
 To enable automatic image publishing to Docker Hub:
