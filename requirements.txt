@@ -2,6 +2,7 @@ flask>=3.0.0
 flask-sqlalchemy>=3.1.1
 flask-socketio>=5.3.6
 python-socketio>=5.11.0
+simple-websocket>=1.0.0
 werkzeug>=3.0.1
 sqlalchemy>=2.0.25
 pytest>=8.0.0
@@ -10,3 +11,4 @@ gunicorn>=21.2.0
 python-dotenv>=1.0.1
 email-validator>=2.1.0
 requests>=2.31.0
+

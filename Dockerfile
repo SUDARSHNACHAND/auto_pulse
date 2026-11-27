@@ -22,6 +22,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Stage 2: Final Runtime Image
 FROM python:3.11-slim AS runner
 
+# Create non-root application user matching Kubernetes securityContext (UID/GID 999)
+RUN groupadd -r -g 999 autopulse && useradd -r -u 999 -g autopulse -d /app -s /sbin/nologin autopulse
+
 WORKDIR /app
 
 # Install runtime utilities for container healthchecks
@@ -33,19 +36,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-# Create non-root application user matching Kubernetes securityContext (UID/GID 999)
-RUN groupadd -r -g 999 autopulse && useradd -r -u 999 -g autopulse -d /app -s /sbin/nologin autopulse
-
-# Create persistent storage directory for SQLite database
-RUN mkdir -p /app/data && chown -R autopulse:autopulse /app/data
-
 # Copy application source code with non-root ownership
 COPY --chown=autopulse:autopulse . .
 
-# Set container environment variables
+# Ensure /app and /app/data directory inodes are writable by non-root user autopulse (UID 999)
+RUN mkdir -p /app/data && chown autopulse:autopulse /app /app/data
+
+# Set container environment variables (default SQLite inside writable /app/data volume)
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     FLASK_ENV=production \
+    DATABASE_URL=sqlite:////app/data/autopulse.db \
     PORT=5000
 
 # Expose HTTP service port
@@ -58,5 +59,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 # Switch to non-root user
 USER autopulse
 
-# Run with Gunicorn WSGI server with gthread worker for Flask-SocketIO threading mode
-CMD ["gunicorn", "--worker-class", "gthread", "-w", "1", "--threads", "8", "--bind", "0.0.0.0:5000", "wsgi:app"]
+# Run with Gunicorn gthread worker + simple-websocket for Flask-SocketIO threading mode
+CMD ["gunicorn", "--worker-class", "gthread", "-w", "1", "--threads", "50", "--access-logfile", "-", "--error-logfile", "-", "--bind", "0.0.0.0:5000", "wsgi:app"]
