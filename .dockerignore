@@ -20,5 +20,6 @@ instance
 tests
 k8s
 docs
-render.yaml
+_site
+.devcontainer
 

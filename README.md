@@ -2,11 +2,16 @@
 
 ![AutoPulse Logo](app/static/images/logo.svg)
 
+[![Live Interactive Preview](https://img.shields.io/badge/Live_Preview-GitHub_Pages-1687FF?style=for-the-badge&logo=github)](https://sudarshnachand.github.io/auto_pulse/)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Full_Backend-GitHub_Codespaces-24292F?style=for-the-badge&logo=githubcodespaces)](https://codespaces.new/SUDARSHNACHAND/auto_pulse)
 [![CI/CD Pipeline](https://github.com/SUDARSHNACHAND/auto_pulse/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/SUDARSHNACHAND/auto_pulse/actions/workflows/ci-cd.yml)
-[![Docker Hub](https://img.shields.io/docker/pulls/sudarshnachand/autopulse-web?label=Docker%20Hub&logo=docker)](https://hub.docker.com/r/sudarshnachand/autopulse-web)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/SUDARSHNACHAND/auto_pulse)
+[![Docker Hub](https://img.shields.io/badge/Docker_Hub-sudarshnachand%2Fautopulse--web-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/sudarshnachand/autopulse-web)
 
 **AutoPulse** is a full-stack automotive fleet and vehicle health monitoring web app built with Flask, Socket.IO, SQLite, Docker, GitHub Actions, and Kubernetes. It lets you manage multiple cars, stream live simulated telemetry (or connect an OBD-II adapter), inspect fault codes and tire pressure in real time, schedule maintenance, and view analytics.
+
+> **Watch Live Instantly on GitHub**:
+> - **Instant UI Preview (GitHub Pages)**: [`https://sudarshnachand.github.io/auto_pulse/`](https://sudarshnachand.github.io/auto_pulse/) — Interactive browser preview with simulated live telemetry, vehicle switching, Chart.js stream, and interactive TPMS fault testing.
+> - **Full Flask + Socket.IO Backend (GitHub Codespaces)**: [`https://codespaces.new/SUDARSHNACHAND/auto_pulse`](https://codespaces.new/SUDARSHNACHAND/auto_pulse) — Boots the complete Python backend automatically on port `5000`.
 
 ---
 
@@ -47,16 +52,7 @@ flowchart LR
 
 ---
 
-## 3. Instant Live Cloud Demo (Free, No Credit Card)
-
-Host AutoPulse on a permanent public `https://` URL straight from GitHub so anyone can click and view it live:
-
-- **Option 1 — One-Click Blueprint (`render.yaml`)**: Click the **Deploy to Render** badge above (or open [Deploy AutoPulse on Render](https://render.com/deploy?repo=https://github.com/SUDARSHNACHAND/auto_pulse)). Render reads [`render.yaml`](render.yaml), builds [`Dockerfile`](Dockerfile), configures `PORT` + `/health`, and gives you a live `https://autopulse-xxxx.onrender.com` URL.
-- **Option 2 — Existing Docker Hub Image (Instant)**: In Render &rarr; **New + &rarr; Web Service &rarr; Existing Image**, enter `docker.io/sudarshnachand/autopulse-web:latest`, choose **Free**, set **Health Check Path** to `/health`, and deploy immediately without rebuilding.
-
----
-
-## 4. Local Quick Start (No Cloud Needed)
+## 3. Quick Start (No Cloud Needed)
 
 ### Option A: Pull & Run the Published Docker Hub Image
 ```bash
@@ -105,7 +101,7 @@ Open **`http://localhost:5000`**.
 
 ---
 
-## 5. GitHub Actions CI/CD Configuration
+## 4. GitHub Actions CI/CD Configuration
 
 The workflow in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) runs on `push`, `pull_request`, or manual `workflow_dispatch`:
 
@@ -119,7 +115,7 @@ The workflow in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) run
 
 ---
 
-## 6. Project Structure
+## 5. Project Structure
 
 ```text
 auto_pulse/
@@ -135,9 +131,8 @@ auto_pulse/
 ├── scripts/                        # deploy_docker.ps1, deploy_minikube.ps1/.sh & seed_data.py
 ├── tests/                          # 23 Pytest test cases
 ├── .github/workflows/ci-cd.yml     # GitHub Actions CI/CD pipeline
-├── Dockerfile                      # Non-root multi-stage Gunicorn container (dynamic $PORT)
+├── Dockerfile                      # Non-root multi-stage Gunicorn container
 ├── docker-compose.yml              # Local container setup with persistent SQLite volume
-├── render.yaml                     # Free-tier Render one-click Blueprint specification
 ├── requirements.txt                # Python dependencies
 ├── run.py                          # Local Flask-SocketIO development runner
 └── wsgi.py                         # Production Gunicorn WSGI entrypoint
@@ -145,7 +140,7 @@ auto_pulse/
 
 ---
 
-## 7. Tech Stack & Testing
+## 6. Tech Stack & Testing
 
 - **Backend**: Python 3.11, Flask, Flask-SQLAlchemy, Flask-SocketIO (`simple-websocket`), Gunicorn (`gthread`), SQLite
 - **Frontend**: Bootstrap 5, Chart.js, Socket.IO Client, custom dark automotive CSS + inline SVG TPMS

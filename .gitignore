@@ -41,8 +41,12 @@ htmlcov/
 .env
 .env.local
 
+# Generated static preview site
+_site/
+
 # IDEs & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
